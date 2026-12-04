@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Radar Ecosistema Google IA — Informe Ampliable</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    :root {
+      --background: #0b0f17;
+      --foreground: #f1f5f9;
+      --card: #111827;
+      --card-border: rgba(148, 163, 184, 0.16);
+      --border: rgba(148, 163, 184, 0.24);
+      --primary: #38bdf8;
+      --primary-foreground: #082f49;
+      --muted-foreground: #94a3b8;
+      --link: #38bdf8;
+      --placeholder: #64748b;
+    }
+    @media (prefers-color-scheme: light) {
+      :root:not(.dark) {
+        --background: #f8fafc;
+        --foreground: #0f172a;
+        --card: #ffffff;
+        --card-border: rgba(15, 23, 42, 0.10);
+        --border: rgba(15, 23, 42, 0.16);
+        --primary: #0284c7;
+        --primary-foreground: #ffffff;
+        --muted-foreground: #475569;
+        --link: #0284c7;
+        --placeholder: #94a3b8;
+      }
+    }
+    html.light {
+      --background: #f8fafc;
+      --foreground: #0f172a;
+      --card: #ffffff;
+      --card-border: rgba(15, 23, 42, 0.10);
+      --border: rgba(15, 23, 42, 0.16);
+      --primary: #0284c7;
+      --primary-foreground: #ffffff;
+      --muted-foreground: #475569;
+      --link: #0284c7;
+      --placeholder: #94a3b8;
+    }
+    .ar-cyan {
+      color: #0891b2;
+    }
+    html:not(.light) .ar-cyan {
+      color: #22d3ee;
+    }
+    .ar-cyan-box {
+      border-color: rgba(8, 145, 178, 0.30);
+      background-color: rgba(8, 145, 178, 0.06);
+    }
+    html:not(.light) .ar-cyan-box {
+      border-color: rgba(34, 211, 238, 0.28);
+      background-color: rgba(34, 211, 238, 0.07);
+    }
+    .profile-highlight {
+      border-left: 4px solid #f59e0b;
+      background: linear-gradient(90deg, rgba(245, 158, 11, 0.07) 0%, rgba(245, 158, 11, 0.01) 45%, transparent 100%);
+    }
+    .badge-24h {
+      background-color: rgba(244, 63, 94, 0.14);
+      color: #e11d48;
+      border-color: rgba(244, 63, 94, 0.4);
+    }
+    html:not(.light) .badge-24h {
+      background-color: rgba(244, 63, 94, 0.18);
+      color: #fda4af;
+      border-color: rgba(251, 113, 133, 0.45);
+    }
+    .badge-week {
+      background-color: rgba(16, 185, 129, 0.13);
+      color: #047857;
+      border-color: rgba(16, 185, 129, 0.35);
+    }
+    html:not(.light) .badge-week {
+      background-color: rgba(16, 185, 129, 0.16);
+      color: #6ee7b7;
+      border-color: rgba(52, 211, 153, 0.35);
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+  <div class="max-w-5xl mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-4 min-w-0">
+
+    <!-- Header -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
+      <div class="flex flex-wrap items-start justify-between gap-3">
+        <div class="space-y-1 min-w-0">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[var(--primary)]/15 text-[var(--primary)] border border-[var(--primary)]/30">
+              Radar Google IA
+            </span>
+            <span id="meta-date" class="text-xs text-[var(--muted-foreground)] font-mono"></span>
+          </div>
+          <h1 class="text-lg sm:text-xl font-bold tracking-tight">Novedades del Ecosistema Google IA</h1>
+          <p id="meta-subtitle" class="text-xs sm:text-sm text-[var(--muted-foreground)]"></p>
+        </div>
+
+        <!-- Template Reuse & Export Controls -->
+        <div class="flex flex-wrap items-center gap-2">
+          <label class="cursor-pointer inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] transition" title="Cargar un nuevo archivo news-data.json sin regenerar esta página">
+            <span>📂 Cargar JSON</span>
+            <input id="json-file-input" type="file" accept=".json,application/json" class="hidden" />
+          </label>
+          <button id="btn-export-pins" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] transition" title="Copiar o descargar las noticias fijadas con pin">
+            <span>📌 Exportar pines</span>
+          </button>
+          <button id="btn-ai-settings" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] transition" title="Configurar API Key opcional de Google AI Studio para consultas en vivo">
+            <span>🔑 API IA</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Profile Summary & Stats Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[var(--card-border)] text-xs">
+        <div id="profile-summary" class="text-[var(--muted-foreground)] flex flex-wrap items-center gap-1.5"></div>
+        <div id="stats-bar" class="flex flex-wrap items-center gap-2 font-mono text-[var(--muted-foreground)]"></div>
+      </div>
+    </header>
+
+    <!-- Category Tabs + Quick Filters -->
+    <section class="space-y-2.5">
+      <div id="category-tabs" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1"></div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div id="quick-filters" class="flex flex-wrap items-center gap-1.5"></div>
+        <div class="flex items-center gap-2 w-full sm:w-auto">
+          <input id="search-input" type="search" placeholder="Filtrar por tema, modelo o proyecto..." class="w-full sm:w-64 px-3 py-1.5 text-xs rounded-lg bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none focus:border-[var(--primary)]" />
+        </div>
+      </div>
+    </section>
+
+    <!-- News Feed -->
+    <main id="news-feed" class="space-y-3"></main>
+
+    <!-- Footer / Deleted Recovery -->
+    <footer class="flex flex-wrap items-center justify-between gap-2 pt-2 pb-6 text-xs text-[var(--muted-foreground)] border-t border-[var(--card-border)]">
+      <div>
+        Plantilla reutilizable · Solo carga datos JSON · Estado personal guardado localmente en tu navegador.
+      </div>
+      <div class="flex items-center gap-3">
+        <span id="discarded-counter"></span>
+        <button id="btn-restore-all" type="button" class="hidden text-[var(--link)] hover:underline">Restaurar descartadas</button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- AI Deep-Dive Modal / Drawer -->
+  <div id="ai-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/60 backdrop-blur-sm p-0 sm:p-4">
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-t-2xl sm:rounded-2xl w-full max-w-2xl max-h-[88vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="flex items-start justify-between gap-3 p-4 border-b border-[var(--card-border)]">
+        <div class="space-y-0.5 min-w-0">
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-[var(--primary)]/15 text-[var(--primary)]">✨ Ampliación IA</span>
+            <span id="ai-modal-cat" class="text-xs text-[var(--muted-foreground)]"></span>
+          </div>
+          <h2 id="ai-modal-title" class="text-sm sm:text-base font-bold leading-snug"></h2>
+        </div>
+        <button id="ai-modal-close" type="button" class="px-2 py-1 rounded-lg text-xs border border-[var(--border)] hover:bg-[var(--background)]">Cerrar ✕</button>
+      </div>
+
+      <div class="p-4 overflow-y-auto space-y-4 text-xs sm:text-sm">
+        <div id="ai-modal-precomputed" class="space-y-3"></div>
+
+        <!-- Prompt Chips -->
+        <div class="space-y-2 pt-2 border-t border-[var(--card-border)]">
+          <div class="text-xs font-semibold text-[var(--muted-foreground)]">Preguntas rápidas para ampliar:</div>
+          <div id="ai-prompt-chips" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <!-- Interactive AI Query -->
+        <div class="space-y-2 pt-2 border-t border-[var(--card-border)]">
+          <label for="ai-custom-question" class="block text-xs font-semibold text-[var(--muted-foreground)]">
+            Consultar más sobre esta novedad (usa tu API Key de AI Studio si la configuraste, o genera el prompt listo para copiar):
+          </label>
+          <div class="flex gap-2">
+            <input id="ai-custom-question" type="text" placeholder="Ej: ¿Cómo aplico esto en un proyecto web, audio o con Antigravity?" class="flex-1 min-w-0 px-3 py-2 text-xs rounded-lg bg-[var(--background)] border border-[var(--border)] focus:outline-none focus:border-[var(--primary)]" />
+            <button id="btn-ask-ai" type="button" class="px-3 py-2 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 shrink-0">
+              Ampliar ✨
+            </button>
+          </div>
+          <div id="ai-live-output" class="hidden p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs space-y-2 whitespace-pre-wrap"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- API Key Settings Modal -->
+  <div id="settings-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl w-full max-w-md p-4 space-y-3 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-bold">Configuración de Ampliación IA en Vivo</h3>
+        <button id="settings-close" type="button" class="text-xs px-2 py-1 rounded border border-[var(--border)]">✕</button>
+      </div>
+      <p class="text-xs text-[var(--muted-foreground)]">
+        Opcional: pegá tu API Key de Google AI Studio (se guarda solo en el <code>localStorage</code> de tu navegador) para consultar en vivo a <code>gemini-4-hydrogen</code> desde el botón <strong>✨ Ampliar con IA</strong>. Sin API Key igual podés ver el análisis pre-cargado y copiar prompts listos.
+      </p>
+      <input id="api-key-input" type="password" placeholder="AIza..." class="w-full px-3 py-2 text-xs rounded-lg bg-[var(--background)] border border-[var(--border)] focus:outline-none focus:border-[var(--primary)]" />
+      <div class="flex justify-end gap-2">
+        <button id="btn-clear-key" type="button" class="px-3 py-1.5 rounded-lg text-xs border border-[var(--border)]">Borrar</button>
+        <button id="btn-save-key" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-4 right-4 z-50 hidden px-3.5 py-2 rounded-lg text-xs font-medium bg-[var(--card)] border border-[var(--primary)] shadow-lg"></div>
+
+  <!-- Embedded JSON Data Slot (updated without touching code) -->
+  <script id="radar-data" type="application/json">
+{"generatedAt":"2026-12-04T16:15:00Z","subtitle":"Informe curado sin info obsoleta · Antigravity, Gemini, Gemini Notebook, Flow, AI Studio y Ecosistema Google IA · Contexto Argentina.","profileTags":["Vibe Coding & Agentes","Audio / Voz / Sonoterapia","Escénico / Video / 3D-AR","Investigación & Lab","Educación","Argentina"],"items":[{"id":"ag-cli-1-5-24","category":"Antigravity","date":"2026-12-04","publishedAt":"2026-12-04T12:00:00Z","recency":"24h","profileRelevant":true,"profileReason":"CLI & /swarm","title":"Antigravity CLI v1.5.24: dictado de voz remoto, /theme e imágenes inline en /swarm board","summary":"Lanzada hace horas: agrega dictado por voz (/voice, /record) en sesiones --remote-agent, selector /theme, gráficos Kitty y truecolor de 24 bits dentro de /swarm board y correcciones de seguridad sobre rutas sensibles (.env, .git).","argentinaNote":"Descarga libre y global desde GitHub Releases para Linux/macOS/Windows; en el foro se reportaron hoy errores 403/cuota en v2.38.0 al cambiar de IP o usar proxies, ya mejorados en el manejo de apelaciones HTTP 403 de esta versión.","tags":["antigravity","cli","voice","swarm","linux","windows"],"downloads":[{"label":"Antigravity CLI v1.5.24 (GitHub)","url":"https://github.com/google-antigravity/antigravity-cli/releases"},{"label":"Antigravity App Desktop","url":"https://antigravity.google/download"}],"links":[{"label":"Producto Antigravity CLI","url":"https://antigravity.google/product/antigravity-cli/","lang":"EN"}],"details":{"whatChanged":"Soporte de /voice y /record en sesiones remotas, protocolo Kitty en terminal Rex (útil para previsualizar gráficos e imágenes en /swarm board), mejoras de latencia SSH y bloqueo estricto de lectura/escritura accidental sobre .env y .git en modos auto/default.","whyItMatters":"Acelera tus flujos multiagente de programación y te permite inspeccionar imágenes o salidas visuales directamente desde la terminal.","availability":"Gratis en GitHub Releases (Linux x64/arm64, macOS, Windows)."},"aiDeepDive":{"analysis":"La v1.5.24 consolida el trabajo remoto con agentes (--remote-agent) al enrutar slash commands y skills al agente remoto e incorporar dictado de voz directo. Además, el protocolo Kitty en Rex permite ver gráficos e imágenes inline sin salir de la terminal.","actionableTip":"Si trabajás con repositorios como proyectos de audio/podcast o laboratorio, actualizá el CLI para aprovechar las protecciones reforzadas de .env y las vistas de /swarm board.","suggestedPrompts":["¿Cómo actualizo Antigravity CLI a la v1.5.24 y configuro /voice en sesiones remotas?","¿Qué mejoras trae /swarm board con protocolo Kitty para proyectos de análisis de imágenes?"]}},{"id":"gemini-neon-search-global","category":"Gemini","date":"2026-12-04","publishedAt":"2026-12-04T00:00:00Z","recency":"24h","profileRelevant":false,"title":"Gemini 4 Neon se despliega globalmente en Modo IA de Google Search (Pro y Ultra)","summary":"Los suscriptores de Google AI Pro y Ultra ya reciben el selector para elegir Gemini 4 Neon junto a Hydrogen dentro de AI Mode en Search, pensado para investigaciones complejas de múltiples pasos con enlaces web frescos.","argentinaNote":"Disponible en el despliegue global para cuentas con Google AI Pro ($29.885,05 ARS/mes) y Ultra; la aparición exacta del desplegable en Search AI Mode en español/Argentina es progresiva.","tags":["gemini","neon","search","ai mode"],"downloads":[],"links":[{"label":"Planes Google AI Argentina","url":"https://one.google.com/intl/es-419_ar/about/google-ai-plans/","lang":"ES"},{"label":"Análisis despliegue global","url":"https://explainx.ai/blog/google-gemini-4-neon-search-ai-mode-global-december-2026","lang":"EN"}],"details":{"whatChanged":"Search AI Mode suma el selector de modelo entre Gemini 4 Hydrogen (rápido) y Gemini 4 Neon (razonamiento multipaso).","whyItMatters":"Útil para contrastar bibliografía y datos web actualizados sin abrir una pestaña aparte de Gemini.","availability":"Suscriptores Google AI Pro y Google AI Ultra."},"aiDeepDive":{"analysis":"A diferencia de una búsqueda estándar con Hydrogen, elegir Neon en Search AI Mode activa un fan-out de consultas más profundo y mejor síntesis sobre tablas, precios y documentación técnica reciente.","actionableTip":"Usá Hydrogen para búsquedas rápidas y cambiá a Neon solo cuando necesites cruzar múltiples fuentes técnicas o médicas.","suggestedPrompts":["¿En qué casos conviene elegir Gemini 4 Neon vs Hydrogen en Search AI Mode?"]}},{"id":"gemini-nov-recap-models","category":"Gemini","date":"2026-12-03","publishedAt":"2026-12-03T18:00:00Z","recency":"24h","profileRelevant":true,"profileReason":"Familia Gemini 4 y Planes","title":"Recap oficial Google AI (03 Dic): trío completo Gemini 4 Neon, Carbon e Hydrogen","summary":"Google consolidó su nueva línea Gemini 4: Carbon (máxima profundidad y proyectos largos, $2/$10 por 1M tokens), Neon (frontera veloz con 1M de contexto, #1 en agentes de código, $3/$15 con 95% dto en caché) e Hydrogen (ejecución diaria rápida, $1,50/$7,50).","argentinaNote":"Precios oficiales en Argentina vía Google One: Google AI Plus a $7.460,05 ARS/mes (400 GB, incluye Hydrogen y 2x uso); Google AI Pro a $29.885,05 ARS/mes (5 TB, acceso a Neon/Carbon y 4x uso); Ultra desde USD 99,99/mes (si pagás en USD con tarjeta local aplican percepciones impositivas argentinas).","tags":["gemini 4","neon","carbon","hydrogen","precios","argentina"],"downloads":[],"links":[{"label":"Presentamos Gemini 4 Neon","url":"https://blog.google/intl/es-419/noticias-de-la-empresa/tecnologia/introducing-gemini-4-neon/","lang":"ES"},{"label":"Google AI Pro y planes Argentina","url":"https://one.google.com/intl/es-419_ar/about/","lang":"ES"},{"label":"Recap completo Noviembre 2026","url":"https://blog.google/innovation-and-ai/technology/ai/google-ai-updates-november-2026/","lang":"EN"}],"details":{"whatChanged":"Conviven 3 niveles claros de Gemini 4 con 4 niveles configurables de pensamiento (thinking_level) y ventana de 1M de tokens.","whyItMatters":"Neon iguala o supera a Carbon en muchas tareas con 3x más velocidad y 95% de descuento en caché de entrada ($0,15/1M tokens), ideal para tus apps con gran contexto.","availability":"Hydrogen en todos los planes; Neon y Carbon en AI Pro / Ultra y API paga de AI Studio."},"aiDeepDive":{"analysis":"La clave práctica de diciembre 2026 es usar Hydrogen para automatizaciones rápidas y UI, Neon como modelo principal de coding/agentes (baja tasa de atajos y excelente seguimiento de restricciones), y reservar Carbon para arquitectura o auditoría profunda.","actionableTip":"En Argentina, Google AI Pro en pesos ($29.885,05 ARS/mes con 5 TB) suele rendir mucho mejor relación precio/beneficio que suscribir planes en dólares.","suggestedPrompts":["Armame una matriz de decisión rápida entre Hydrogen, Neon y Carbon para mis proyectos","¿Qué conviene en Argentina: Google AI Plus, Pro o pagar API por uso en AI Studio?"]}},{"id":"aistudio-mid-conversation","category":"AI Studio","date":"2026-12-03","publishedAt":"2026-12-03T16:00:00Z","recency":"24h","profileRelevant":true,"profileReason":"Agentes & Prompt Cache","title":"Gemini API: instrucciones y herramientas a mitad de conversación (system_input) sin romper el caché","summary":"En preview dentro de la Interactions API (v1beta) para todos los modelos Gemini 4: permite inyectar un paso system_input con nuevas reglas o usar added_tools / removed_tools en medio de un chat manteniendo intacto el prompt cache de los turnos previos.","argentinaNote":"Disponible desde Argentina en AI Studio y Gemini API sin recargo extra: solo pagás tokens estándar de entrada en USD, conservando hasta 95% de ahorro en caché (clave para controlar costos en dólares).","tags":["ai studio","gemini api","interactions api","cache","agentes"],"downloads":[],"links":[{"label":"Abrir Google AI Studio","url":"https://aistudio.google.com/","lang":"EN"},{"label":"Anuncio técnico system_input","url":"https://blog.google/innovation-and-ai/technology/developers-tools/gemini-api-mid-conversation-updates/","lang":"EN"}],"details":{"whatChanged":"Hasta ahora cambiar system_instruction o tools invalidaba todo el caché de conversación. Con previous_interaction_id + system_input se agregan reglas o funciones dinámicamente al límite del turno.","whyItMatters":"Perfecto para asistentes escénicos, presentadores en vivo o flujos administrativos donde los permisos/herramientas cambian según la etapa de la sesión.","availability":"Preview pública en Gemini API v1beta (Interactions API) para modelos Gemini 4."},"aiDeepDive":{"analysis":"Al pasar un objeto { type: 'system_input', added_tools: [...], removed_tools: [...] } antes de user_input, el prefijo anterior permanece idéntico y cacheado. Esto evita re-procesar decenas de turnos y mantiene autoridad de instrucción de sistema frente a posibles prompt injections.","actionableTip":"En apps multi-etapa (ej. entrevista clínica/sonoterapia o asistente escénico), cargá las herramientas de edición/exportación solo cuando el usuario avanza de fase.","suggestedPrompts":["Mostrame un ejemplo en TypeScript/JavaScript para usar system_input con @google/genai","¿Cómo estructuro un flujo de 3 etapas sin romper el prompt cache?"]}},{"id":"eco-omni-1-2-stitch-loop","category":"Ecosistema Google IA","date":"2026-12-03","publishedAt":"2026-12-03T17:00:00Z","recency":"24h","profileRelevant":true,"profileReason":"Video gratis en Vids + Mantenedor PRs","title":"Gemini Omni 1.2 Flash (3 videos de 15s gratis/mes en Google Vids) y Stitch Loop en Google Labs","summary":"Gemini Omni 1.2 Flash llega a GA con videos nativos de 15s, edición conversacional y 30% menor costo (cualquier cuenta Google tiene hasta 3 videos/mes sin costo en Google Vids). Además, Labs presentó Stitch Loop: un agente autónomo que monitorea tu código/métricas y abre PRs con fixes.","argentinaNote":"La cuota gratuita de 3 videos de 15s por mes en Google Vids aplica a cuentas personales Google y Workspace en Argentina sin costo adicional.","tags":["omni 1.2 flash","google vids","stitch loop","labs","video"],"downloads":[],"links":[{"label":"Recap Google AI Nov/Dic 2026","url":"https://blog.google/innovation-and-ai/technology/ai/google-ai-updates-november-2026/","lang":"EN"}],"details":{"whatChanged":"Omni 1.2 Flash duplica la comodidad para piezas cortas (15s continuos y edición multi-turno) y Stitch Loop lleva agentes continuos al mantenimiento post-lanzamiento de repositorios.","whyItMatters":"Podés generar clips breves gratuitos en Vids para difusión de talleres/clases y explorar Stitch Loop para mantener tus repositorios web.","availability":"Omni 1.2 Flash GA en API/Workspace/Vids; Stitch Loop como experimento en Google Labs."},"aiDeepDive":{"analysis":"Gemini Omni 1.2 Flash reduce 30% el costo respecto a la generación previa y mejora la coherencia visual en tomas de 15 segundos con correcciones en lenguaje natural.","actionableTip":"Probá los 3 clips gratuitos mensuales de Google Vids para teasers cortos de talleres o presentaciones antes de gastar créditos de Flow.","suggestedPrompts":["¿Qué diferencias prácticas hay entre usar Google Vids (Omni 1.2 Flash) y Google Flow?"]}},{"id":"eco-gama-fund-argentina","category":"Ecosistema Google IA","date":"2026-12-03","publishedAt":"2026-12-03T21:29:00Z","recency":"24h","profileRelevant":false,"title":"Google + Monashees (Fondo Gama USD 10M) anuncia sus primeras 4 startups IA LatAm + datos de Argentina","summary":"El fondo Gama de USD 10M respaldado por Google y Monashees anunció ayer sus 4 primeras startups de IA en América Latina. Se suma al reciente Google Cloud Summit Argentina 2026, donde se destacó que el 20,4% de las empresas argentinas ya opera con IA diariamente.","argentinaNote":"Dato local directo: estudio Google/BID/Foresight presentado en Buenos Aires muestra adopción del 20,4% en empresas argentinas y foco en Gemini Enterprise, capacitación gratuita y capital semilla regional.","tags":["argentina","latam","startups","google cloud","gama fund"],"downloads":[],"links":[{"label":"Nota Fondo Gama (03 Dic)","url":"https://dealroom.co/news/178694-google-and-monashees-10m-gama-fund-names-first-four-ai-startups/","lang":"EN"},{"label":"Resumen Cloud Summit Argentina","url":"https://zentagroup.com/en/events/","lang":"EN"}],"details":{"whatChanged":"Primer desembolso del vehículo regional de Google + Monashees para startups AI-first en LatAm.","whyItMatters":"Señal del crecimiento de financiamiento y ecosistema de servicios IA en Argentina/Cono Sur (relevante si ofrecés soluciones como Ecopen o SaaS).","availability":"Ecosistema LatAm / Argentina."},"aiDeepDive":{"analysis":"La combinación de programas de Cloud para startups, fondos dedicados (Gama) y presencia en Argentina facilita acceso a créditos Cloud y mentoría para proyectos productivos sobre Gemini.","actionableTip":"Si escalás proyectos como GAPrep SaaS o soluciones industriales en Santa Fe, revisá los programas de Google for Startups Cloud.","suggestedPrompts":["¿Cómo aplicar a créditos de Google for Startups Cloud desde Argentina?"]}},{"id":"gemini-4-live-translate","category":"Gemini","date":"2026-12-02","publishedAt":"2026-12-02T15:00:00Z","recency":"week","profileRelevant":true,"profileReason":"Audio en tiempo real & +2.000 voces","title":"Gemini 4 Live y Live Translate: latencia de 0,39s, +2.000 voces, video proactivo y traducción en vivo","summary":"Gemini 4 Live recorta más de 3x el tiempo al primer audio (0,39s), añade niveles de razonamiento ajustables, Video Proactivo (habla cuando cambia la cámara/pantalla sin esperar prompt) y +2.000 voces expresivas. Live Translate baja a la mitad la espera en >70 idiomas.","argentinaNote":"Ya se despliega en la app Gemini, Google Translate (Android/iOS con cualquier auricular, incluyendo español) y Antigravity en Argentina; la versión para gafas inteligentes sale el 10 dic solo en EE. UU. y Corea. Las nuevas voces regionales suman acentos de EE. UU., RU, India, Indonesia, Corea y Brasil (aún sin acento argentino dedicado).","tags":["gemini 4 live","audio","voz","traducción","video proactivo"],"downloads":[],"links":[{"label":"Notas de versión Gemini","url":"https://gemini.google/es/release-notes/?hl=es","lang":"ES"},{"label":"Anuncio oficial Gemini 4 Live","url":"https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-4-live-gemini-4-live-translate/","lang":"EN"}],"details":{"whatChanged":"Baja latencia inicial a 0,39s, mejora precisión en tareas multipaso (Tau Voice v2 de 65,1% a 79,6%), suma cancelación de eco en traducción en vivo e introduce modo voz nativo en Antigravity.","whyItMatters":"Impacto directo para tus proyectos de audio, voz y feedback en vivo (podcasts, sonoterapia, presentadores en vivo y teleprompter) y para dirigir Antigravity sin manos.","availability":"App Gemini, Translate, Meet (planes AI elegibles), Antigravity y Gemini Live API."},"aiDeepDive":{"analysis":"El gran salto de Gemini 4 Live es que no sacrifica razonamiento por velocidad: gracias a thinking_level configurable y acknowledgment inmediato mientras ejecuta tool calls en paralelo, desaparecen los silencios incómodos en asistentes de voz.","actionableTip":"En apps de presentación en vivo o dirección escénica, el modo Video Proactivo permite que la IA observe un ensayo en cámara y comente solo cuando detecta un cambio relevante.","suggestedPrompts":["¿Cómo migro de gemini-3.8-live a gemini-4-live y activo proactive_video?","¿Qué ventajas da Gemini 4 Live Translate en reuniones de Google Meet en español?"]}},{"id":"aistudio-live-and-deprecations","category":"AI Studio","date":"2026-12-02","publishedAt":"2026-12-02T14:00:00Z","recency":"week","profileRelevant":true,"profileReason":"Migración urgente 1 y 15 Dic","title":"AI Studio: endpoint unificado gemini-4-live (+2.000 voces) y retiro de modelos (1 y 15 Dic)","summary":"gemini-4-live reemplaza a gemini-3.8-live y extended-thinking con replicación de voz (Tier 3). Atención a deprecaciones: el 1 dic se apagaron gemini-2.5-pro/flash (enrutando a 3.8/3.5) y el 15 de diciembre deja de seleccionarse gemini-4-argon (enrutará a carbon).","argentinaNote":"Si tenés apps o applets de AI Studio usando gemini-2.5-pro/flash o gemini-4-argon, actualizá el string del modelo antes del 15 dic para evitar cambios automáticos de tarifa en dólares.","tags":["ai studio","deprecations","gemini-4-live","argon","migración"],"downloads":[],"links":[{"label":"Docs Gemini 4 Live","url":"https://aistudio.google.com/docs/models/gemini-4-live","lang":"EN"},{"label":"Calendario de Deprecaciones","url":"https://aistudio.google.com/docs/deprecations","lang":"EN"},{"label":"Changelog AI Studio","url":"https://aistudio.google.com/docs/changelog","lang":"EN"}],"details":{"whatChanged":"Unificación en gemini-4-live, SDKs de noviembre apuntando por defecto a v1, nuevo CLI gemini-api en beta y cierre definitivo de 2.5 Pro/Flash (1 dic) y 4 Argon (15 dic).","whyItMatters":"Protege tus proyectos en producción (apps web y bots en producción) contra quiebres de API o costos inesperados.","availability":"Google AI Studio (API paga para Neon/Carbon/Live voz custom; Free Tier disponible para pruebas base)."},"aiDeepDive":{"analysis":"Desde el 15/12/2026 las llamadas a gemini-4-argon se redirigirán a gemini-4-carbon (tarifas de Carbon). Si buscás menor costo y 3x velocidad, Google recomienda migrar explícitamente a gemini-4-neon.","actionableTip":"Buscá en tus repositorios de GitHub referencias a 'gemini-2.5' o 'gemini-4-argon' y reemplazalas por 'gemini-4-hydrogen' o 'gemini-4-neon'.","suggestedPrompts":["Generame un checklist para migrar de gemini-2.5-pro y gemini-4-argon a Neon/Hydrogen"]}},{"id":"ag-terms-no-whole-account-ban","category":"Antigravity","date":"2026-12-01","publishedAt":"2026-12-01T15:00:00Z","recency":"week","profileRelevant":true,"profileReason":"Seguridad de tu cuenta Google","title":"Nuevos Términos de Antigravity: una suspensión ya no bloquea toda tu cuenta de Google","summary":"Tras incidentes reportados por desarrolladores, Google reescribió los Términos y FAQ de Antigravity (1–2 dic) estableciendo 3 capas de sanción: una suspensión de producto en Antigravity no elimina Gmail, Drive ni Fotos, y aclaró qué interfaces están permitidas.","argentinaNote":"Tranquilidad clave si usás la misma cuenta Gmail argentina para Google Drive, AI Studio y Antigravity; igual evitá clientes no oficiales o túneles/proxies que disparen falsos positivos de región.","tags":["antigravity","términos","seguridad","cuenta google"],"downloads":[],"links":[{"label":"Explicación de los nuevos términos","url":"https://explainx.ai/blog/google-antigravity-terms-suspension-wont-ban-google-account-december-2026","lang":"EN"},{"label":"Foro oficial Antigravity","url":"https://discuss.ai.google.dev/c/antigravity/64","lang":"EN"}],"details":{"whatChanged":"Separación estricta entre sanciones a nivel de producto (Antigravity) y sanciones globales de Google Account, junto con mejor flujo de apelación.","whyItMatters":"Reduce drásticamente el riesgo operativo de perder acceso a tus documentos de Drive y repos asociados.","availability":"Vigente globalmente en los Términos de Servicio actualizados."},"aiDeepDive":{"analysis":"El cambio de política responde a casos de noviembre donde automatizaciones o wrappers no autorizados disparaban bloqueos completos de cuenta. Google ahora detalla tres niveles de enforcement y mantiene intactos los datos de Drive/Gmail ante un bloqueo de Antigravity.","actionableTip":"Usá siempre la app oficial de Antigravity, el CLI oficial (agy) o extensiones verificadas.","suggestedPrompts":["¿Qué prácticas o clientes de terceros conviene evitar para no activar un bloqueo en Antigravity?"]}},{"id":"ag-quota-reset-v2-37","category":"Antigravity","date":"2026-12-01","publishedAt":"2026-12-01T16:20:00Z","recency":"week","profileRelevant":true,"profileReason":"Cuotas & Modelos disponibles","title":"Antigravity App v2.37.0 y reset de cuotas: salen Argon y 3.8 Flash; quedan Neon, Carbon e Hydrogen","summary":"El 30 nov / 1 dic se retiraron Gemini 4 Argon, Gemini 3.8 Flash y GPT-OSS del selector de Antigravity (junto con un reset de cuotas) para priorizar capacidad en Neon, Carbon, Hydrogen y Orchestrator (+ Claude 5.5). La v2.37.0 alerta cuotas ≤20% y reanuda chats tras reiniciar.","argentinaNote":"En Argentina, Free y Google AI Plus ($7.460,05 ARS/mes) mantienen solicitudes de agentes limitadas; Google AI Pro ($29.885,05 ARS/mes) amplía cuota y habilita Neon/Hydrogen; Carbon completo requiere Ultra.","tags":["antigravity","cuotas","v2.37.0","neon","carbon"],"downloads":[{"label":"Descargar Antigravity App","url":"https://antigravity.google/download"}],"links":[{"label":"Planes y precios Antigravity","url":"https://antigravity.google/pricing/","lang":"EN"},{"label":"Nota en 9to5Google","url":"https://9to5google.com/2026/12/01/google-antigravity-argon-flash/","lang":"EN"}],"details":{"whatChanged":"Simplificación del selector de modelos, avisos visuales cuando una cuota cae debajo del 20% y reanudación automática de conversaciones interrumpidas por reinicios/updates.","whyItMatters":"Te evita perder sesiones largas y clarifica qué modelo elegir según tu suscripción.","availability":"macOS, Windows y Linux."},"aiDeepDive":{"analysis":"Con la salida de Argon y 3.8 Flash, Neon pasa a ser el caballo de batalla principal en Antigravity para quienes tienen Pro/Ultra, combinado con Hydrogen para subagentes paralelos rápidos.","actionableTip":"Si notás consumo rápido de cuota semanal tras las últimas actualizaciones, monitoreá el panel 'View Usage' y delegá tareas rutinarias a Hydrogen en lugar de Carbon.","suggestedPrompts":["¿Cómo optimizar el consumo de cuota semanal en Antigravity usando Orchestrator + Hydrogen?"]}},{"id":"ag-scientific-literature-plugin","category":"Antigravity","date":"2026-12-01","publishedAt":"2026-12-01T12:00:00Z","recency":"week","profileRelevant":true,"profileReason":"Investigación & Papers","title":"Plugin 'Scientific Literature' de Google DeepMind para Antigravity (datasets y verificación de citas)","summary":"DeepMind lanzó un paquete de agentes científicos para Antigravity (Dataset Curator, Citation Checker, Impact Accelerator). Evaluado en 1.036 papers: Carbon logró F1 0.65 (~USD 1,05/paper) y Neon F1 0.63 (~USD 0,38/paper), eliminando citas alucinadas.","argentinaNote":"Disponible globalmente; además sigue abierta la convocatoria de Google para otorgar 6 meses gratis del nivel máximo de Antigravity a 10.000 científicos/investigadores elegibles (incluye postulantes de Argentina).","tags":["deepmind","ciencia","papers","citas","antigravity"],"downloads":[],"links":[{"label":"Gemini 4 para ciencia + beca 6 meses","url":"https://blog.google/intl/es-419/noticias-de-la-empresa/tecnologia/gemini-4/","lang":"ES"},{"label":"Post técnico Google DeepMind","url":"https://deepmind.google/blog/scientific-data-curation-citation-verification-with-google-antigravity/","lang":"EN"}],"details":{"whatChanged":"Herramientas curadas para extraer datos tabulares reales desde literatura científica y auditar cada cita contra fuentes verificables.","whyItMatters":"Calza directo con análisis de literatura médica/psicología, sonoterapia y protocolos de laboratorio.","availability":"Plugin en Antigravity + programa de becas de 6 meses para investigadores."},"aiDeepDive":{"analysis":"La arquitectura separa un extractor estructurado (Dataset Curator) de un verificador estricto (Citation Checker) para evitar que el modelo invente DOIs o conclusiones no presentes en el PDF.","actionableTip":"Usá Neon en lugar de Carbon para curar lotes grandes de papers: lográs prácticamente el mismo F1 (0.63 vs 0.65) a casi un tercio del costo.","suggestedPrompts":["¿Cómo instalo y configuro el plugin Scientific Literature en Antigravity?","¿Cómo integrarlo con mi flujo de investigación tipo Connected Papers?"]}},{"id":"eco-android17-eyewear","category":"Ecosistema Google IA","date":"2026-12-01","publishedAt":"2026-12-01T14:00:00Z","recency":"week","profileRelevant":false,"title":"Android 17 (Release Diciembre) y pre-venta de Gafas Inteligentes con Gemini (10 Dic)","summary":"El Pixel/Android 17 Drop de diciembre suma tonos de color personalizados y mejoras de Auracast en audio compartido. En hardware, Google abrió la pre-venta de sus gafas inteligentes con cámara 12MP, 9h de batería y Gemini Live integrado para el 10 de diciembre.","argentinaNote":"Android 17 y Gemini Intelligence llegan vía OTA a equipos compatibles en Argentina (incluyendo el nuevo motorola signature 27); en cambio, las gafas inteligentes debutan el 10 dic inicialmente en EE. UU. y Corea sin fecha local.","tags":["android 17","auracast","gafas inteligentes","xr","hardware"],"downloads":[],"links":[{"label":"Novedades Android 17 Diciembre","url":"https://blog.google/products-and-platforms/platforms/android/android-17-december-2026-release/","lang":"EN"}],"details":{"whatChanged":"Actualización mensual de Android 17 + primer lanzamiento comercial de gafas con Gemini Live y Live Translate integrados.","whyItMatters":"Auracast mejorado es interesante para audio grupal/talleres; las gafas marcan la dirección multimodal manos libres.","availability":"Android 17 global según fabricante; gafas inicialmente en EE. UU. y Corea."},"aiDeepDive":{"analysis":"Las gafas inteligentes (desarrolladas con Samsung, Gentle Monster y Warby Parker) llevan LED indicador de privacidad, desenfoque automático de rostros e interruptor físico, ejecutando Gemini 4 Live y Live Translate.","actionableTip":"Para probar hoy la experiencia multimodal sin gafas, usá Gemini Live con cámara en Android/iOS o Proactive Video en AI Studio.","suggestedPrompts":["¿Qué mejoras de audio trae Auracast en Android 17?"]}},{"id":"ag-swarm-3d-workflows","category":"Antigravity","date":"2026-11-18","publishedAt":"2026-11-18T12:00:00Z","recency":"recent","profileRelevant":true,"profileReason":"3D/AR & Prototipos complejos","title":"/swarm en Antigravity + Gemini 4 Carbon/Neon para proyectos 3D, WebGL y simulaciones","summary":"El comando /swarm orquesta equipos paralelos de agentes en workspaces aislados (Carbon/Neon como arquitectos/auditores + Hydrogen en ejecución) con verificadores adversarios, logrando reconstrucciones 3D en Three.js/WebGL2 y visualizadores científicos desde un solo prompt.","argentinaNote":"Operativo desde Argentina en Antigravity App y CLI con planes Google AI Pro ($29.885,05 ARS/mes) o Ultra.","tags":["swarm","three.js","3d","webgl","multiagente"],"downloads":[{"label":"Descargar Antigravity","url":"https://antigravity.google/download"}],"links":[{"label":"Gemini 4 Carbon y /swarm","url":"https://blog.google/intl/es-419/noticias-de-la-empresa/tecnologia/gemini-4-carbon-ahora-disponible/","lang":"ES"},{"label":"Gemini 4 Neon y demos","url":"https://blog.google/intl/es-419/noticias-de-la-empresa/tecnologia/introducing-gemini-4-neon/","lang":"ES"}],"details":{"whatChanged":"Coordinación nativa multiagente (/swarm) con soporte incluso para Blender MCP y verificadores que prueban cada cambio.","whyItMatters":"Altamente relevante para proyectos como visualizadores 3D/AR, monitores somáticos/VFC o simuladores interactivos complejos.","availability":"Antigravity App & CLI."},"aiDeepDive":{"analysis":"Google mostró casos con Blender MCP y Three.js donde /swarm divide modelado, shaders, física y QA en subagentes aislados que convergen sin pisarse archivos.","actionableTip":"Probá /swarm con Neon como orquestador cuando quieras iterar escenas Three.js/AR o refactorizar un proyecto full-stack entero.","suggestedPrompts":["Dame una estructura de prompt efectiva para lanzar /swarm en un proyecto Three.js / AR"]}},{"id":"eco-genie-4","category":"Ecosistema Google IA","date":"2026-11-19","publishedAt":"2026-11-19T12:00:00Z","recency":"recent","profileRelevant":true,"profileReason":"Mundos 3D / Escénico","title":"Genie 4: mundos interactivos en tiempo real (720p a 24 fps) con audio estéreo en API y Project Genie","summary":"Disponible para suscriptores AI Ultra en Project Genie y en la Gemini API (genie-4) vía WebRTC/WebSocket: permite generar y navegar mundos interactivos de hasta 120s con audio estéreo de 48 kHz modificables al vuelo con texto (~USD 0,10/segundo en API).","argentinaNote":"Advertencia técnica para Argentina: los servidores de Genie 4 están en EE. UU., Europa Occidental y Japón (piden <150 ms RTT); desde Argentina la latencia mayor puede retrasar el control interactivo y bajar FPS.","tags":["genie 4","3d","mundos interactivos","audio espacial","webrtc"],"downloads":[],"links":[{"label":"Probar Genie 4 en AI Studio Live","url":"https://aistudio.google.com/live?model=genie-4","lang":"EN"},{"label":"Docs y precios Genie 4","url":"https://aistudio.google.com/docs/models/genie-4","lang":"EN"}],"details":{"whatChanged":"Salto a 720p/24fps continuos hasta 120 segundos (mejor coherencia en los primeros 45–90s) con audio Foley/estéreo nativo y control por teclado.","whyItMatters":"Útil para prototipar escenografías virtuales o entornos sensoriales inmersivos, aunque sujeto a latencia de red.","availability":"Project Genie (AI Ultra) y Gemini API paga ($17,50 / 1M tokens de salida de video)."},"aiDeepDive":{"analysis":"Genie 4 genera 240 tokens de video por frame (5.760 tokens/seg) e incluye audio estéreo de 48 kHz en el mismo costo. Recordar siempre cerrar la sesión con complete() para frenar la facturación.","actionableTip":"Para usos desde Argentina, usalo primero para previsualización creativa o captura de secuencias cortas donde 150–220 ms de ping no afecten la jugabilidad.","suggestedPrompts":["¿Cómo iniciar una sesión WebRTC con genie-4 desde @google/genai sin olvidarse de cerrarla?"]}},{"id":"notebook-gems-to-skills","category":"Gemini Notebook","date":"2026-11-18","publishedAt":"2026-11-18T12:00:00Z","recency":"recent","profileRelevant":true,"profileReason":"Tenés carpetas Gemini Gems","title":"Aviso crítico (vence 17 Dic): Gems pasan a Skills y estado de Gemini Notebook (ex NotebookLM)","summary":"NotebookLM pasó a llamarse Gemini Notebook (notebook.google.com). En paralelo, los Gems en cuentas personales quedaron en solo lectura el 17 nov y desaparecen el 17 de diciembre al convertirse en Skills: archivos de audio, video, GitHub y .doc/.xls/.ppt antiguos NO migran.","argentinaNote":"Aplica en Argentina a todas las cuentas personales 18+ antes del 17/12/2026. Además, el entorno Python en la nube de Gemini Notebook sigue exclusivo de Google AI Pro ($29.885,05 ARS/mes) y Ultra (el plan gratis mantiene 100 cuadernos de hasta 50 fuentes).","tags":["gemini notebook","notebooklm","gems","skills","migración"],"downloads":[{"label":"App Gemini Notebook (Google Play)","url":"https://play.google.com/store/apps/details?id=com.google.android.apps.labs.language.tailwind&hl=es"}],"links":[{"label":"Abrir Gemini Notebook","url":"https://notebook.google.com/","lang":"ES"},{"label":"Planes Gemini Notebook (Ayuda)","url":"https://support.google.com/gemininotebook/answer/16213268?hl=es","lang":"ES"},{"label":"Guía de transición Gems -> Skills","url":"https://felloai.com/notebooklm-gemini-notebook/","lang":"EN"}],"details":{"whatChanged":"Los Gems antiguos no se pueden editar desde el 17 nov y se convierten automáticamente en Skills el 17 dic. Por ahora Skills aún no puede adjuntar cuadernos de Gemini Notebook directamente.","whyItMatters":"Detectamos carpetas 'Gemini Gems' en tu Drive: respaldá cualquier archivo de audio, video o Office antiguo antes del 17 de diciembre.","availability":"Cuentas personales 18+ (Workspace empresarial migra en mar 2027; Educación en jun 2027)."},"aiDeepDive":{"analysis":"Mientras Google habilita la conexión nativa entre Skills y cuadernos de Gemini Notebook, la mejor práctica es abrir el cuaderno directamente (o desde la barra lateral de Gemini) y colocar allí las instrucciones personalizadas.","actionableTip":"Revisá tus Gems actuales esta semana: descargá audios/videos adjuntos y exportá tus prompts de instrucciones antes del 17/12.","suggestedPrompts":["¿Cómo convierto mis viejos Gems en Skills reutilizables sin perder contexto de mis cuadernos?"]}},{"id":"gemini-tasks-us-only-note","category":"Gemini","date":"2026-11-17","publishedAt":"2026-11-17T12:00:00Z","recency":"recent","profileRelevant":false,"title":"Tareas en Gemini gratis, pagos con Google Pay y llamadas autónomas: qué llega y qué no a Argentina","summary":"Google liberó Tasks in Gemini (con Hydrogen) sin costo en 6 países y sumó delegación por SMS, reenvío a gemini@google.com, pagos con Google Pay y llamadas telefónicas a comercios en EE. UU.","argentinaNote":"Importante para Argentina: ni Tasks gratis (limitado a EE. UU., Japón, Corea, Canadá, Australia e India), ni pagos con Google Pay, ni SMS ni llamadas a comercios están disponibles todavía en Argentina. Acá operan con normalidad el chat Gemini 4, Canvas, Live, Deep Research y Workspace.","tags":["gemini","tasks","argentina","disponibilidad"],"downloads":[],"links":[{"label":"Notas de versión Gemini (Oficial)","url":"https://gemini.google/es/release-notes/?hl=es","lang":"ES"}],"details":{"whatChanged":"Expansión de automatizaciones en segundo plano en 6 mercados clave y acciones transaccionales exclusivas en EE. UU.","whyItMatters":"Evita buscar opciones en tu app de Gemini que aún están geo-restringidas para cuentas de Argentina.","availability":"Funciones de compra/llamada/SMS solo en EE. UU. (inglés, 18+)."},"aiDeepDive":{"analysis":"Aunque estas funciones autónomas de consumo siguen limitadas a EE. UU., podés replicar flujos equivalentes de automatización con correos/calendario/Drive usando Antigravity o scripts en AI Studio.","actionableTip":"Si necesitás automatizar tareas sobre tu Drive o Calendar en Argentina, usá agentes en Antigravity con plugins de Workspace.","suggestedPrompts":["¿Cómo armo un flujo equivalente a Tasks in Gemini usando Antigravity + Google Workspace?"]}},{"id":"notebook-interactive-sites","category":"Gemini Notebook","date":"2026-11-16","publishedAt":"2026-11-16T12:00:00Z","recency":"recent","profileRelevant":true,"profileReason":"Material didáctico & Informes","title":"Gemini Notebook convierte tus fuentes en 'Sitios Interactivos' con el prompt 'make me a site'","summary":"Con solo escribir 'make me a site' (o pedir un sitio interactivo) en el chat de Gemini Notebook, transforma tus PDFs, notas y datos en explicadores visuales, líneas de tiempo o tableros listos para abrir en pestaña nueva y compartir.","argentinaNote":"Disponible en la web para usuarios 18+ en Argentina (cuentas personales y Workspace); llegará próximamente a la app móvil.","tags":["gemini notebook","sitios interactivos","educación","talleres"],"downloads":[{"label":"App Gemini Notebook (Android)","url":"https://play.google.com/store/apps/details?id=com.google.android.apps.labs.language.tailwind&hl=es"}],"links":[{"label":"Abrir Gemini Notebook","url":"https://notebook.google.com/","lang":"ES"},{"label":"Anuncio oficial Interactive Sites","url":"https://blog.google/innovation-and-ai/products/gemini-notebook/interactive-sites/","lang":"EN"}],"details":{"whatChanged":"Nuevo generador nativo de sitios web interactivos directamente desde tus fuentes curadas en el cuaderno.","whyItMatters":"Ideal para transformar materiales de talleres (Masaje Polivagal, Sonoterapia, guías de estudio o materiales educativos) en micrositios interactivos sin programar desde cero.","availability":"Web global 18+ (gratis y planes pagos)."},"aiDeepDive":{"analysis":"A diferencia de pedirle código HTML a un chat general, los sitios generados desde Gemini Notebook están 100% anclados (grounded) en tus documentos fuente y permiten abrirse en pestaña nueva o compartirse con alumnos/clientes.","actionableTip":"Cargá el apunte de un taller o un informe de evaluación y probá pedirle una línea de tiempo o guía interactiva paso a paso en español.","suggestedPrompts":["Dame 3 prompts efectivos para generar sitios didácticos en Gemini Notebook en español"]}},{"id":"flow-5-new-tools","category":"Flow","date":"2026-11-12","publishedAt":"2026-11-12T12:00:00Z","recency":"recent","profileRelevant":true,"profileReason":"Escénico, Video & Audio","title":"Google Flow suma 5 herramientas creativas: Pocket Studio, Character Arc, Lucid Glass, Pixel Machine y Character Poster","summary":"El estudio creativo flow.google.com incorporó 5 herramientas diseñadas por cineastas: Pocket Studio (genera múltiples ángulos de cámara desde una toma de celular conservando la actuación), Character Arc (un personaje a distintas edades), Lucid Glass (óptica/refracción), Pixel Machine (ASCII/CRT/glitch) y Character Poster.","argentinaNote":"Google Flow y Flow Music (con Lyria 3.5) están habilitados en Argentina para mayores de 18 años en cuentas personales (en Workspace requiere permiso de administrador); los créditos crecen con Plus ($7.460,05 ARS), Pro ($29.885,05 ARS) y Ultra.","tags":["flow","flow music","video","veo","lyria 3.5","escénico"],"downloads":[{"label":"Abrir Google Flow Web","url":"https://flow.google.com/?hl=es"}],"links":[{"label":"Centro de ayuda Flow","url":"https://support.google.com/flow/?hl=es","lang":"ES"},{"label":"Detalle de las 5 herramientas","url":"https://blog.google/innovation-and-ai/models-and-research/google-labs/new-google-flow-tools/","lang":"EN"}],"details":{"whatChanged":"Nueva dirección unificada flow.google.com (ex labs.google/fx/tools/flow), 5 herramientas listas para usar y posibilidad de crear tus propias micro-herramientas visuales con vibe coding dentro de Flow.","whyItMatters":"Pocket Studio y Character Arc son oro puro para piezas teatrales/escénicas, visuales para podcasts o clips educativos con estética cuidada.","availability":"Disponible en >150 países incluyendo Argentina (18+)."},"aiDeepDive":{"analysis":"Pocket Studio resuelve una limitación clásica de la IA de video: en lugar de inventar una actuación sintética, toma tu video real grabado con el teléfono y sintetiza nuevos ángulos de cámara preservando el timing y gestualidad del intérprete.","actionableTip":"Probá grabar un monólogo o escena breve con el celular y pasarlo por Pocket Studio para obtener planos múltiples sin montar varias cámaras.","suggestedPrompts":["¿Cómo combinar Pocket Studio + Flow Music (Lyria 3.5) para armar un teaser escénico?"]}}]}
+  </script>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'radar_google_ia_state_v1';
+      const API_KEY_STORAGE = 'radar_google_ia_apikey';
+
+      const CATEGORIES = [
+        { id: 'all', label: 'Todo' },
+        { id: 'Antigravity', label: 'Antigravity' },
+        { id: 'Gemini', label: 'Gemini' },
+        { id: 'Gemini Notebook', label: 'Gemini Notebook' },
+        { id: 'Flow', label: 'Flow' },
+        { id: 'AI Studio', label: 'AI Studio' },
+        { id: 'Ecosistema Google IA', label: 'Ecosistema IA' }
+      ];
+
+      let data = null;
+      let state = loadState();
+      let activeCategory = 'all';
+      let activeQuickFilter = 'all'; // all | pinned | profile | week | 24h | argentina
+      let searchQuery = '';
+      let expandedIds = new Set();
+      let currentModalItem = null;
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            return {
+              pins: Array.isArray(parsed.pins) ? parsed.pins : [],
+              dismissed: Array.isArray(parsed.dismissed) ? parsed.dismissed : []
+            };
+          }
+        } catch (_) {}
+        return { pins: [], dismissed: [] };
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (_) {}
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        clearTimeout(el._timer);
+        el._timer = setTimeout(() => el.classList.add('hidden'), 2600);
+      }
+
+      function getReferenceNow() {
+        const gen = data && data.generatedAt ? new Date(data.generatedAt).getTime() : Date.now();
+        return Math.max(gen, Date.now());
+      }
+
+      function getRecencyInfo(item) {
+        const now = getReferenceNow();
+        const ts = new Date(item.publishedAt || item.date).getTime();
+        const diffHours = Math.max(0, (now - ts) / (1000 * 60 * 60));
+        if (item.recency === '24h' || diffHours <= 24) {
+          return { tier: '24h', label: '🔥 < 24h', hours: diffHours };
+        }
+        if (item.recency === 'week' || diffHours <= 168) {
+          return { tier: 'week', label: '⚡ Última semana', hours: diffHours };
+        }
+        return { tier: 'recent', label: formatShortDate(item.date), hours: diffHours };
+      }
+
+      function formatShortDate(iso) {
+        if (!iso) return '';
+        const [y, m, d] = iso.split('T')[0].split('-');
+        const months = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+        return `${parseInt(d, 10)} ${months[parseInt(m, 10) - 1] || m} ${y}`;
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function getVisibleItems() {
+        if (!data || !Array.isArray(data.items)) return [];
+        const dismissedSet = new Set(state.dismissed);
+        const pinSet = new Set(state.pins);
+
+        return data.items
+          .filter(item => !item.obsolete && !dismissedSet.has(item.id))
+          .filter(item => activeCategory === 'all' || item.category === activeCategory)
+          .filter(item => {
+            if (activeQuickFilter === 'pinned') return pinSet.has(item.id);
+            if (activeQuickFilter === 'profile') return !!item.profileRelevant;
+            if (activeQuickFilter === '24h') return getRecencyInfo(item).tier === '24h';
+            if (activeQuickFilter === 'week') {
+              const t = getRecencyInfo(item).tier;
+              return t === '24h' || t === 'week';
+            }
+            if (activeQuickFilter === 'argentina') return !!item.argentinaNote;
+            return true;
+          })
+          .filter(item => {
+            if (!searchQuery.trim()) return true;
+            const q = searchQuery.toLowerCase();
+            return [
+              item.title,
+              item.summary,
+              item.category,
+              item.profileReason,
+              item.argentinaNote,
+              ...(item.tags || [])
+            ].join(' ').toLowerCase().includes(q);
+          })
+          .sort((a, b) => {
+            const ap = pinSet.has(a.id) ? 1 : 0;
+            const bp = pinSet.has(b.id) ? 1 : 0;
+            if (ap !== bp) return bp - ap;
+            return new Date(b.publishedAt || b.date) - new Date(a.publishedAt || a.date);
+          });
+      }
+
+      function renderHeader() {
+        document.getElementById('meta-date').textContent = `Actualizado: ${formatShortDate(data.generatedAt)}`;
+        document.getElementById('meta-subtitle').textContent = data.subtitle || 'Selección curada, sin info obsoleta, optimizada para tu stack y contexto Argentina.';
+
+        const profEl = document.getElementById('profile-summary');
+        const tags = (data.profileTags || []).map(t =>
+          `<span class="px-2 py-0.5 rounded-md bg-[var(--background)] border border-[var(--border)]">${escapeHtml(t)}</span>`
+        ).join('');
+        profEl.innerHTML = `<span class="font-semibold text-[var(--foreground)]">Perfil:</span> ${tags}`;
+
+        const dismissedSet = new Set(state.dismissed);
+        const activeItems = (data.items || []).filter(i => !i.obsolete && !dismissedSet.has(i.id));
+        const count24 = activeItems.filter(i => getRecencyInfo(i).tier === '24h').length;
+        const countWeek = activeItems.filter(i => ['24h', 'week'].includes(getRecencyInfo(i).tier)).length;
+        const countPins = activeItems.filter(i => state.pins.includes(i.id)).length;
+
+        document.getElementById('stats-bar').innerHTML = `
+          <span>${activeItems.length} activas</span>
+          <span>·</span>
+          <span class="text-rose-500 dark:text-rose-300">${count24} &lt;24h</span>
+          <span>·</span>
+          <span class="text-emerald-600 dark:text-emerald-300">${countWeek} semana</span>
+          <span>·</span>
+          <span>📌 ${countPins}</span>
+        `;
+
+        const discEl = document.getElementById('discarded-counter');
+        const restoreBtn = document.getElementById('btn-restore-all');
+        if (state.dismissed.length > 0) {
+          discEl.textContent = `${state.dismissed.length} descartada(s)`;
+          restoreBtn.classList.remove('hidden');
+        } else {
+          discEl.textContent = '';
+          restoreBtn.classList.add('hidden');
+        }
+      }
+
+      function renderTabsAndFilters() {
+        const dismissedSet = new Set(state.dismissed);
+        const activeItems = (data.items || []).filter(i => !i.obsolete && !dismissedSet.has(i.id));
+
+        const tabsEl = document.getElementById('category-tabs');
+        tabsEl.innerHTML = CATEGORIES.map(cat => {
+          const count = cat.id === 'all' ? activeItems.length : activeItems.filter(i => i.category === cat.id).length;
+          const active = activeCategory === cat.id;
+          return `
+            <button data-cat="${escapeHtml(cat.id)}" type="button"
+              class="px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap border transition ${
+                active
+                  ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]'
+                  : 'bg-[var(--card)] text-[var(--foreground)] border-[var(--border)] hover:border-[var(--primary)]'
+              }">
+              ${escapeHtml(cat.label)} <span class="opacity-75 font-mono">(${count})</span>
+            </button>
+          `;
+        }).join('');
+
+        tabsEl.querySelectorAll('button[data-cat]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            activeCategory = btn.getAttribute('data-cat');
+            renderAll();
+          });
+        });
+
+        const pinCount = activeItems.filter(i => state.pins.includes(i.id)).length;
+        const filters = [
+          { id: 'all', label: 'Todas' },
+          { id: 'pinned', label: `📌 Mis Pines (${pinCount})` },
+          { id: 'profile', label: '★ Para tu perfil' },
+          { id: '24h', label: '🔥 < 24h' },
+          { id: 'week', label: '⚡ Última semana' },
+          { id: 'argentina', label: '🇦🇷 Con nota Argentina' }
+        ];
+
+        const qfEl = document.getElementById('quick-filters');
+        qfEl.innerHTML = filters.map(f => {
+          const active = activeQuickFilter === f.id;
+          return `
+            <button data-qf="${f.id}" type="button"
+              class="px-2.5 py-1 rounded-full text-xs border transition ${
+                active
+                  ? 'bg-[var(--foreground)] text-[var(--background)] border-[var(--foreground)] font-semibold'
+                  : 'bg-[var(--card)] text-[var(--muted-foreground)] border-[var(--border)] hover:text-[var(--foreground)]'
+              }">
+              ${f.label}
+            </button>
+          `;
+        }).join('');
+
+        qfEl.querySelectorAll('button[data-qf]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            activeQuickFilter = btn.getAttribute('data-qf');
+            renderAll();
+          });
+        });
+      }
+
+      function renderFeed() {
+        const feed = document.getElementById('news-feed');
+        const items = getVisibleItems();
+        const pinSet = new Set(state.pins);
+
+        if (items.length === 0) {
+          feed.innerHTML = `
+            <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-8 text-center space-y-2">
+              <div class="text-sm font-semibold">No hay novedades para este filtro</div>
+              <p class="text-xs text-[var(--muted-foreground)]">Probá cambiar de categoría, limpiar el buscador o restaurar las tarjetas descartadas.</p>
+            </div>
+          `;
+          return;
+        }
+
+        feed.innerHTML = items.map(item => {
+          const recency = getRecencyInfo(item);
+          const isPinned = pinSet.has(item.id);
+          const isExpanded = expandedIds.has(item.id);
+
+          let dateBadge = `<span class="px-2 py-0.5 rounded-full text-xs font-mono border border-[var(--border)] text-[var(--muted-foreground)]">${escapeHtml(formatShortDate(item.date))}</span>`;
+          if (recency.tier === '24h') {
+            dateBadge = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold border badge-24h"><span class="w-1.5 h-1.5 rounded-full bg-current animate-pulse"></span>${escapeHtml(formatShortDate(item.date))} · &lt;24h</span>`;
+          } else if (recency.tier === 'week') {
+            dateBadge = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold border badge-week">⚡ ${escapeHtml(formatShortDate(item.date))} · Última sem.</span>`;
+          }
+
+          const profileBadge = item.profileRelevant
+            ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/35">★ Relevante${item.profileReason ? ': ' + escapeHtml(item.profileReason) : ''}</span>`
+            : '';
+
+          const arBlock = item.argentinaNote
+            ? `<div class="rounded-lg border px-3 py-2 text-xs ar-cyan-box">
+                 <span class="font-semibold ar-cyan">🇦🇷 Argentina:</span>
+                 <span class="ar-cyan">${escapeHtml(item.argentinaNote)}</span>
+               </div>`
+            : '';
+
+          const linksHtml = (item.links || []).map(l => `
+            <a href="${escapeHtml(l.url)}" target="_blank" rel="noopener noreferrer"
+               class="inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs border border-[var(--border)] bg-[var(--background)] text-[var(--link)] hover:border-[var(--link)] transition">
+              <span>↗ ${escapeHtml(l.label)}</span>
+              ${l.lang ? `<span class="text-xs font-mono opacity-75">[${escapeHtml(l.lang)}]</span>` : ''}
+            </a>
+          `).join('');
+
+          const downloadsHtml = (item.downloads || []).map(d => `
+            <a href="${escapeHtml(d.url)}" target="_blank" rel="noopener noreferrer"
+               class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium bg-[var(--primary)]/15 text-[var(--primary)] border border-[var(--primary)]/35 hover:bg-[var(--primary)]/25 transition">
+              <span>⬇ ${escapeHtml(d.label)}</span>
+            </a>
+          `).join('');
+
+          const expandedHtml = isExpanded && item.details ? `
+            <div class="pt-3 mt-1 border-t border-[var(--card-border)] space-y-2 text-xs text-[var(--foreground)]">
+              ${item.details.whatChanged ? `<div><span class="font-semibold text-[var(--muted-foreground)]">Qué cambió:</span> ${escapeHtml(item.details.whatChanged)}</div>` : ''}
+              ${item.details.whyItMatters ? `<div><span class="font-semibold text-[var(--muted-foreground)]">Impacto para tu perfil:</span> ${escapeHtml(item.details.whyItMatters)}</div>` : ''}
+              ${item.details.availability ? `<div><span class="font-semibold text-[var(--muted-foreground)]">Disponibilidad / Planes:</span> ${escapeHtml(item.details.availability)}</div>` : ''}
+            </div>
+          ` : '';
+
+          return `
+            <article data-id="${escapeHtml(item.id)}"
+              class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2.5 transition ${item.profileRelevant ? 'profile-highlight' : ''} ${recency.tier === '24h' ? 'ring-1 ring-rose-500/35' : ''}">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="px-2 py-0.5 rounded-md text-xs font-semibold bg-[var(--background)] border border-[var(--border)]">${escapeHtml(item.category)}</span>
+                  ${dateBadge}
+                  ${profileBadge}
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <button data-action="pin" data-id="${escapeHtml(item.id)}" type="button"
+                    class="px-2 py-1 rounded-lg text-xs border transition ${isPinned ? 'bg-[var(--primary)]/20 border-[var(--primary)] text-[var(--primary)] font-semibold' : 'border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]'}"
+                    title="${isPinned ? 'Quitar pin' : 'Fijar selección personal'}">
+                    ${isPinned ? '📌 Fijada' : '📌 Pin'}
+                  </button>
+                  <button data-action="dismiss" data-id="${escapeHtml(item.id)}" type="button"
+                    class="px-2 py-1 rounded-lg text-xs border border-[var(--border)] text-[var(--muted-foreground)] hover:text-rose-500 hover:border-rose-500/40 transition"
+                    title="Borrar / descartar por no ser relevante">
+                    🗑️
+                  </button>
+                </div>
+              </div>
+
+              <h2 class="text-sm sm:text-base font-bold leading-snug">${escapeHtml(item.title)}</h2>
+              <p class="text-xs sm:text-sm text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(item.summary)}</p>
+
+              ${arBlock}
+
+              <div class="flex flex-wrap items-center gap-1.5 pt-0.5">
+                ${downloadsHtml}
+                ${linksHtml}
+              </div>
+
+              ${expandedHtml}
+
+              <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[var(--card-border)]">
+                <button data-action="toggle" data-id="${escapeHtml(item.id)}" type="button"
+                  class="text-xs font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)]">
+                  ${isExpanded ? '▴ Ocultar detalle' : '▾ Ampliar detalle'}
+                </button>
+                <button data-action="ai" data-id="${escapeHtml(item.id)}" type="button"
+                  class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition">
+                  <span>✨ Ampliar con IA</span>
+                </button>
+              </div>
+            </article>
+          `;
+        }).join('');
+
+        feed.querySelectorAll('button[data-action]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const action = btn.getAttribute('data-action');
+            const id = btn.getAttribute('data-id');
+            if (action === 'pin') togglePin(id);
+            if (action === 'dismiss') dismissItem(id);
+            if (action === 'toggle') toggleExpand(id);
+            if (action === 'ai') openAiModal(id);
+          });
+        });
+      }
+
+      function togglePin(id) {
+        const idx = state.pins.indexOf(id);
+        if (idx >= 0) {
+          state.pins.splice(idx, 1);
+          showToast('Pin quitado');
+        } else {
+          state.pins.push(id);
+          showToast('Fijada en Mis Pines 📌');
+        }
+        saveState();
+        renderAll();
+      }
+
+      function dismissItem(id) {
+        if (!state.dismissed.includes(id)) {
+          state.dismissed.push(id);
+          state.pins = state.pins.filter(p => p !== id);
+          saveState();
+          showToast('Novedad descartada');
+          renderAll();
+        }
+      }
+
+      function toggleExpand(id) {
+        if (expandedIds.has(id)) expandedIds.delete(id);
+        else expandedIds.add(id);
+        renderFeed();
+      }
+
+      function openAiModal(id) {
+        const item = (data.items || []).find(i => i.id === id);
+        if (!item) return;
+        currentModalItem = item;
+        document.getElementById('ai-modal-cat').textContent = `${item.category} · ${formatShortDate(item.date)}`;
+        document.getElementById('ai-modal-title').textContent = item.title;
+
+        const preEl = document.getElementById('ai-modal-precomputed');
+        const deep = item.aiDeepDive || {};
+        preEl.innerHTML = `
+          ${deep.analysis ? `<div class="p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] space-y-1.5">
+            <div class="text-xs font-semibold text-[var(--primary)]">Análisis técnico y práctico</div>
+            <p class="text-xs leading-relaxed">${escapeHtml(deep.analysis)}</p>
+          </div>` : ''}
+          ${deep.actionableTip ? `<div class="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 space-y-1">
+            <div class="text-xs font-semibold text-amber-700 dark:text-amber-300">Aplicación directa sugerida</div>
+            <p class="text-xs leading-relaxed">${escapeHtml(deep.actionableTip)}</p>
+          </div>` : ''}
+          ${item.argentinaNote ? `<div class="p-3 rounded-xl border ar-cyan-box text-xs">
+            <span class="font-semibold ar-cyan">🇦🇷 Nota Argentina: </span>
+            <span class="ar-cyan">${escapeHtml(item.argentinaNote)}</span>
+          </div>` : ''}
+        `;
+
+        const prompts = deep.suggestedPrompts || [
+          '¿Cómo integro esto en un proyecto web/audio mío paso a paso?',
+          '¿Qué ventajas o riesgos tiene frente a la versión anterior?',
+          'Dame un prompt listo para probarlo hoy en Antigravity / AI Studio'
+        ];
+        const chipsEl = document.getElementById('ai-prompt-chips');
+        chipsEl.innerHTML = prompts.map(p => `
+          <button type="button" class="px-2.5 py-1 rounded-full text-xs border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] text-left transition">
+            ${escapeHtml(p)}
+          </button>
+        `).join('');
+
+        chipsEl.querySelectorAll('button').forEach(b => {
+          b.addEventListener('click', () => {
+            document.getElementById('ai-custom-question').value = b.textContent.trim();
+            runAiExpand();
+          });
+        });
+
+        document.getElementById('ai-custom-question').value = '';
+        const out = document.getElementById('ai-live-output');
+        out.classList.add('hidden');
+        out.textContent = '';
+
+        const modal = document.getElementById('ai-modal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      async function runAiExpand() {
+        if (!currentModalItem) return;
+        const question = document.getElementById('ai-custom-question').value.trim() || 'Amplía esta novedad con ejemplos prácticos de implementación y recomendaciones para Argentina.';
+        const outEl = document.getElementById('ai-live-output');
+        const apiKey = localStorage.getItem(API_KEY_STORAGE) || '';
+
+        const fullPrompt = `Contexto de novedad (${currentModalItem.category} - ${currentModalItem.date}):\nTítulo: ${currentModalItem.title}\nResumen: ${currentModalItem.summary}\n${currentModalItem.argentinaNote ? 'Argentina: ' + currentModalItem.argentinaNote + '\n' : ''}\nPregunta del usuario: ${question}\n\nResponde en español, conciso, práctico y técnico.`;
+
+        if (!apiKey) {
+          outEl.classList.remove('hidden');
+          outEl.innerHTML = `
+            <div class="font-semibold text-[var(--primary)]">Modo sin API Key (Prompt listo para copiar)</div>
+            <div class="text-[var(--muted-foreground)]">No hay API Key configurada. Podés copiar este prompt y pegarlo en Gemini o Antigravity, o agregar tu clave gratuita de AI Studio en <strong>🔑 API IA</strong>.</div>
+            <pre class="p-2 rounded bg-[var(--card)] border border-[var(--border)] overflow-x-auto text-xs whitespace-pre-wrap">${escapeHtml(fullPrompt)}</pre>
+            <button id="btn-copy-ai-prompt" type="button" class="px-2.5 py-1 rounded bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold">Copiar prompt</button>
+          `;
+          document.getElementById('btn-copy-ai-prompt').addEventListener('click', () => {
+            navigator.clipboard.writeText(fullPrompt);
+            showToast('Prompt copiado al portapapeles');
+          });
+          return;
+        }
+
+        outEl.classList.remove('hidden');
+        outEl.textContent = 'Consultando Gemini 4 Hydrogen vía AI Studio...';
+        try {
+          const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-4-hydrogen:generateContent?key=${encodeURIComponent(apiKey)}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: fullPrompt }] }]
+            })
+          });
+          const json = await resp.json();
+          if (!resp.ok) throw new Error(json.error?.message || `HTTP ${resp.status}`);
+          const text = json.candidates?.[0]?.content?.parts?.map(p => p.text).join('\n') || 'Sin respuesta.';
+          outEl.textContent = text;
+        } catch (err) {
+          outEl.textContent = `Error al consultar Gemini API: ${err.message}. Verificá tu API Key en 🔑 API IA.`;
+        }
+      }
+
+      function exportPins() {
+        const pinSet = new Set(state.pins);
+        const pinnedItems = (data.items || []).filter(i => pinSet.has(i.id));
+        if (pinnedItems.length === 0) {
+          showToast('No tenés novedades fijadas con pin todavía');
+          return;
+        }
+        const md = [
+          `# Mis Pines — Radar Google IA (${formatShortDate(data.generatedAt)})`,
+          '',
+          ...pinnedItems.map(i => [
+            `## [${i.category}] ${i.title} (${i.date})`,
+            i.summary,
+            i.argentinaNote ? `- **Argentina:** ${i.argentinaNote}` : '',
+            ...(i.links || []).map(l => `- ${l.label} [${l.lang || ''}]: ${l.url}`),
+            ...(i.downloads || []).map(d => `- Descarga ${d.label}: ${d.url}`),
+            ''
+          ].filter(Boolean).join('\n'))
+        ].join('\n');
+
+        navigator.clipboard?.writeText(md).then(
+          () => showToast(`Copiados ${pinnedItems.length} pines en Markdown`),
+          () => downloadText('mis-pines-google-ia.md', md)
+        );
+      }
+
+      function downloadText(filename, content) {
+        const blob = new Blob([content], { type: 'text/markdown;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        a.click();
+        URL.revokeObjectURL(url);
+      }
+
+      function loadJsonObject(newJson, silent = false) {
+        if (!newJson || !Array.isArray(newJson.items)) {
+          showToast('JSON inválido: falta el arreglo items');
+          return;
+        }
+        data = newJson;
+        expandedIds.clear();
+        renderAll();
+        if (!silent) {
+          showToast(`Cargadas ${newJson.items.length} novedades`);
+        }
+      }
+
+      function renderAll() {
+        if (!data) return;
+        renderHeader();
+        renderTabsAndFilters();
+        renderFeed();
+      }
+
+      function init() {
+        try {
+          const raw = document.getElementById('radar-data').textContent.trim();
+          if (raw && !raw.startsWith('/*__')) {
+            data = JSON.parse(raw);
+          }
+        } catch (e) {
+          console.error('Error parsing embedded data:', e);
+        }
+
+        if (!data) {
+          fetch('./news-data.json', { cache: 'no-store' })
+            .then(r => {
+              if (!r.ok) throw new Error('HTTP ' + r.status);
+              return r.json();
+            })
+            .then(json => loadJsonObject(json, true))
+            .catch(() => {
+              document.getElementById('news-feed').innerHTML =
+                '<div class="p-6 text-center text-xs border border-[var(--border)] rounded-xl">Cargá un archivo <code>news-data.json</code> con el botón 📂 Cargar JSON.</div>';
+            });
+        } else {
+          renderAll();
+        }
+
+        document.getElementById('search-input').addEventListener('input', (e) => {
+          searchQuery = e.target.value;
+          renderFeed();
+        });
+
+        document.getElementById('btn-restore-all').addEventListener('click', () => {
+          state.dismissed = [];
+          saveState();
+          showToast('Novedades restauradas');
+          renderAll();
+        });
+
+        document.getElementById('btn-export-pins').addEventListener('click', exportPins);
+
+        document.getElementById('json-file-input').addEventListener('change', (e) => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            try {
+              loadJsonObject(JSON.parse(reader.result));
+            } catch (_) {
+              showToast('No se pudo leer el archivo JSON');
+            }
+          };
+          reader.readAsText(file);
+        });
+
+        document.getElementById('ai-modal-close').addEventListener('click', () => {
+          document.getElementById('ai-modal').classList.add('hidden');
+          document.getElementById('ai-modal').classList.remove('flex');
+        });
+        document.getElementById('ai-modal').addEventListener('click', (e) => {
+          if (e.target.id === 'ai-modal') {
+            e.target.classList.add('hidden');
+            e.target.classList.remove('flex');
+          }
+        });
+        document.getElementById('btn-ask-ai').addEventListener('click', runAiExpand);
+        document.getElementById('ai-custom-question').addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') runAiExpand();
+        });
+
+        const settingsModal = document.getElementById('settings-modal');
+        document.getElementById('btn-ai-settings').addEventListener('click', () => {
+          document.getElementById('api-key-input').value = localStorage.getItem(API_KEY_STORAGE) || '';
+          settingsModal.classList.remove('hidden');
+          settingsModal.classList.add('flex');
+        });
+        document.getElementById('settings-close').addEventListener('click', () => {
+          settingsModal.classList.add('hidden');
+          settingsModal.classList.remove('flex');
+        });
+        document.getElementById('btn-save-key').addEventListener('click', () => {
+          const val = document.getElementById('api-key-input').value.trim();
+          if (val) localStorage.setItem(API_KEY_STORAGE, val);
+          else localStorage.removeItem(API_KEY_STORAGE);
+          settingsModal.classList.add('hidden');
+          settingsModal.classList.remove('flex');
+          showToast('Configuración guardada');
+        });
+        document.getElementById('btn-clear-key').addEventListener('click', () => {
+          localStorage.removeItem(API_KEY_STORAGE);
+          document.getElementById('api-key-input').value = '';
+          showToast('API Key eliminada');
+        });
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>

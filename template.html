@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Radar Ecosistema Google IA — Informe Ampliable</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    :root {
+      --background: #0b0f17;
+      --foreground: #f1f5f9;
+      --card: #111827;
+      --card-border: rgba(148, 163, 184, 0.16);
+      --border: rgba(148, 163, 184, 0.24);
+      --primary: #38bdf8;
+      --primary-foreground: #082f49;
+      --muted-foreground: #94a3b8;
+      --link: #38bdf8;
+      --placeholder: #64748b;
+    }
+    @media (prefers-color-scheme: light) {
+      :root:not(.dark) {
+        --background: #f8fafc;
+        --foreground: #0f172a;
+        --card: #ffffff;
+        --card-border: rgba(15, 23, 42, 0.10);
+        --border: rgba(15, 23, 42, 0.16);
+        --primary: #0284c7;
+        --primary-foreground: #ffffff;
+        --muted-foreground: #475569;
+        --link: #0284c7;
+        --placeholder: #94a3b8;
+      }
+    }
+    html.light {
+      --background: #f8fafc;
+      --foreground: #0f172a;
+      --card: #ffffff;
+      --card-border: rgba(15, 23, 42, 0.10);
+      --border: rgba(15, 23, 42, 0.16);
+      --primary: #0284c7;
+      --primary-foreground: #ffffff;
+      --muted-foreground: #475569;
+      --link: #0284c7;
+      --placeholder: #94a3b8;
+    }
+    .ar-cyan {
+      color: #0891b2;
+    }
+    html:not(.light) .ar-cyan {
+      color: #22d3ee;
+    }
+    .ar-cyan-box {
+      border-color: rgba(8, 145, 178, 0.30);
+      background-color: rgba(8, 145, 178, 0.06);
+    }
+    html:not(.light) .ar-cyan-box {
+      border-color: rgba(34, 211, 238, 0.28);
+      background-color: rgba(34, 211, 238, 0.07);
+    }
+    .profile-highlight {
+      border-left: 4px solid #f59e0b;
+      background: linear-gradient(90deg, rgba(245, 158, 11, 0.07) 0%, rgba(245, 158, 11, 0.01) 45%, transparent 100%);
+    }
+    .badge-24h {
+      background-color: rgba(244, 63, 94, 0.14);
+      color: #e11d48;
+      border-color: rgba(244, 63, 94, 0.4);
+    }
+    html:not(.light) .badge-24h {
+      background-color: rgba(244, 63, 94, 0.18);
+      color: #fda4af;
+      border-color: rgba(251, 113, 133, 0.45);
+    }
+    .badge-week {
+      background-color: rgba(16, 185, 129, 0.13);
+      color: #047857;
+      border-color: rgba(16, 185, 129, 0.35);
+    }
+    html:not(.light) .badge-week {
+      background-color: rgba(16, 185, 129, 0.16);
+      color: #6ee7b7;
+      border-color: rgba(52, 211, 153, 0.35);
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+  <div class="max-w-5xl mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-4 min-w-0">
+
+    <!-- Header -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
+      <div class="flex flex-wrap items-start justify-between gap-3">
+        <div class="space-y-1 min-w-0">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[var(--primary)]/15 text-[var(--primary)] border border-[var(--primary)]/30">
+              Radar Google IA
+            </span>
+            <span id="meta-date" class="text-xs text-[var(--muted-foreground)] font-mono"></span>
+          </div>
+          <h1 class="text-lg sm:text-xl font-bold tracking-tight">Novedades del Ecosistema Google IA</h1>
+          <p id="meta-subtitle" class="text-xs sm:text-sm text-[var(--muted-foreground)]"></p>
+        </div>
+
+        <!-- Template Reuse & Export Controls -->
+        <div class="flex flex-wrap items-center gap-2">
+          <label class="cursor-pointer inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] transition" title="Cargar un nuevo archivo news-data.json sin regenerar esta página">
+            <span>📂 Cargar JSON</span>
+            <input id="json-file-input" type="file" accept=".json,application/json" class="hidden" />
+          </label>
+          <button id="btn-export-pins" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] transition" title="Copiar o descargar las noticias fijadas con pin">
+            <span>📌 Exportar pines</span>
+          </button>
+          <button id="btn-ai-settings" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] transition" title="Configurar API Key opcional de Google AI Studio para consultas en vivo">
+            <span>🔑 API IA</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Profile Summary & Stats Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[var(--card-border)] text-xs">
+        <div id="profile-summary" class="text-[var(--muted-foreground)] flex flex-wrap items-center gap-1.5"></div>
+        <div id="stats-bar" class="flex flex-wrap items-center gap-2 font-mono text-[var(--muted-foreground)]"></div>
+      </div>
+    </header>
+
+    <!-- Category Tabs + Quick Filters -->
+    <section class="space-y-2.5">
+      <div id="category-tabs" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1"></div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div id="quick-filters" class="flex flex-wrap items-center gap-1.5"></div>
+        <div class="flex items-center gap-2 w-full sm:w-auto">
+          <input id="search-input" type="search" placeholder="Filtrar por tema, modelo o proyecto..." class="w-full sm:w-64 px-3 py-1.5 text-xs rounded-lg bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none focus:border-[var(--primary)]" />
+        </div>
+      </div>
+    </section>
+
+    <!-- News Feed -->
+    <main id="news-feed" class="space-y-3"></main>
+
+    <!-- Footer / Deleted Recovery -->
+    <footer class="flex flex-wrap items-center justify-between gap-2 pt-2 pb-6 text-xs text-[var(--muted-foreground)] border-t border-[var(--card-border)]">
+      <div>
+        Plantilla reutilizable · Solo carga datos JSON · Estado personal guardado localmente en tu navegador.
+      </div>
+      <div class="flex items-center gap-3">
+        <span id="discarded-counter"></span>
+        <button id="btn-restore-all" type="button" class="hidden text-[var(--link)] hover:underline">Restaurar descartadas</button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- AI Deep-Dive Modal / Drawer -->
+  <div id="ai-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/60 backdrop-blur-sm p-0 sm:p-4">
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-t-2xl sm:rounded-2xl w-full max-w-2xl max-h-[88vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="flex items-start justify-between gap-3 p-4 border-b border-[var(--card-border)]">
+        <div class="space-y-0.5 min-w-0">
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-[var(--primary)]/15 text-[var(--primary)]">✨ Ampliación IA</span>
+            <span id="ai-modal-cat" class="text-xs text-[var(--muted-foreground)]"></span>
+          </div>
+          <h2 id="ai-modal-title" class="text-sm sm:text-base font-bold leading-snug"></h2>
+        </div>
+        <button id="ai-modal-close" type="button" class="px-2 py-1 rounded-lg text-xs border border-[var(--border)] hover:bg-[var(--background)]">Cerrar ✕</button>
+      </div>
+
+      <div class="p-4 overflow-y-auto space-y-4 text-xs sm:text-sm">
+        <div id="ai-modal-precomputed" class="space-y-3"></div>
+
+        <!-- Prompt Chips -->
+        <div class="space-y-2 pt-2 border-t border-[var(--card-border)]">
+          <div class="text-xs font-semibold text-[var(--muted-foreground)]">Preguntas rápidas para ampliar:</div>
+          <div id="ai-prompt-chips" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <!-- Interactive AI Query -->
+        <div class="space-y-2 pt-2 border-t border-[var(--card-border)]">
+          <label for="ai-custom-question" class="block text-xs font-semibold text-[var(--muted-foreground)]">
+            Consultar más sobre esta novedad (usa tu API Key de AI Studio si la configuraste, o genera el prompt listo para copiar):
+          </label>
+          <div class="flex gap-2">
+            <input id="ai-custom-question" type="text" placeholder="Ej: ¿Cómo aplico esto en un proyecto web, audio o con Antigravity?" class="flex-1 min-w-0 px-3 py-2 text-xs rounded-lg bg-[var(--background)] border border-[var(--border)] focus:outline-none focus:border-[var(--primary)]" />
+            <button id="btn-ask-ai" type="button" class="px-3 py-2 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 shrink-0">
+              Ampliar ✨
+            </button>
+          </div>
+          <div id="ai-live-output" class="hidden p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs space-y-2 whitespace-pre-wrap"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- API Key Settings Modal -->
+  <div id="settings-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl w-full max-w-md p-4 space-y-3 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-bold">Configuración de Ampliación IA en Vivo</h3>
+        <button id="settings-close" type="button" class="text-xs px-2 py-1 rounded border border-[var(--border)]">✕</button>
+      </div>
+      <p class="text-xs text-[var(--muted-foreground)]">
+        Opcional: pegá tu API Key de Google AI Studio (se guarda solo en el <code>localStorage</code> de tu navegador) para consultar en vivo a <code>gemini-4-hydrogen</code> desde el botón <strong>✨ Ampliar con IA</strong>. Sin API Key igual podés ver el análisis pre-cargado y copiar prompts listos.
+      </p>
+      <input id="api-key-input" type="password" placeholder="AIza..." class="w-full px-3 py-2 text-xs rounded-lg bg-[var(--background)] border border-[var(--border)] focus:outline-none focus:border-[var(--primary)]" />
+      <div class="flex justify-end gap-2">
+        <button id="btn-clear-key" type="button" class="px-3 py-1.5 rounded-lg text-xs border border-[var(--border)]">Borrar</button>
+        <button id="btn-save-key" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-4 right-4 z-50 hidden px-3.5 py-2 rounded-lg text-xs font-medium bg-[var(--card)] border border-[var(--primary)] shadow-lg"></div>
+
+  <!-- Embedded JSON Data Slot (updated without touching code) -->
+  <script id="radar-data" type="application/json">
+/*__RADAR_DATA_JSON__*/
+  </script>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'radar_google_ia_state_v1';
+      const API_KEY_STORAGE = 'radar_google_ia_apikey';
+
+      const CATEGORIES = [
+        { id: 'all', label: 'Todo' },
+        { id: 'Antigravity', label: 'Antigravity' },
+        { id: 'Gemini', label: 'Gemini' },
+        { id: 'Gemini Notebook', label: 'Gemini Notebook' },
+        { id: 'Flow', label: 'Flow' },
+        { id: 'AI Studio', label: 'AI Studio' },
+        { id: 'Ecosistema Google IA', label: 'Ecosistema IA' }
+      ];
+
+      let data = null;
+      let state = loadState();
+      let activeCategory = 'all';
+      let activeQuickFilter = 'all'; // all | pinned | profile | week | 24h | argentina
+      let searchQuery = '';
+      let expandedIds = new Set();
+      let currentModalItem = null;
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            return {
+              pins: Array.isArray(parsed.pins) ? parsed.pins : [],
+              dismissed: Array.isArray(parsed.dismissed) ? parsed.dismissed : []
+            };
+          }
+        } catch (_) {}
+        return { pins: [], dismissed: [] };
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (_) {}
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        clearTimeout(el._timer);
+        el._timer = setTimeout(() => el.classList.add('hidden'), 2600);
+      }
+
+      function getReferenceNow() {
+        const gen = data && data.generatedAt ? new Date(data.generatedAt).getTime() : Date.now();
+        return Math.max(gen, Date.now());
+      }
+
+      function getRecencyInfo(item) {
+        const now = getReferenceNow();
+        const ts = new Date(item.publishedAt || item.date).getTime();
+        const diffHours = Math.max(0, (now - ts) / (1000 * 60 * 60));
+        if (item.recency === '24h' || diffHours <= 24) {
+          return { tier: '24h', label: '🔥 < 24h', hours: diffHours };
+        }
+        if (item.recency === 'week' || diffHours <= 168) {
+          return { tier: 'week', label: '⚡ Última semana', hours: diffHours };
+        }
+        return { tier: 'recent', label: formatShortDate(item.date), hours: diffHours };
+      }
+
+      function formatShortDate(iso) {
+        if (!iso) return '';
+        const [y, m, d] = iso.split('T')[0].split('-');
+        const months = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+        return `${parseInt(d, 10)} ${months[parseInt(m, 10) - 1] || m} ${y}`;
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function getVisibleItems() {
+        if (!data || !Array.isArray(data.items)) return [];
+        const dismissedSet = new Set(state.dismissed);
+        const pinSet = new Set(state.pins);
+
+        return data.items
+          .filter(item => !item.obsolete && !dismissedSet.has(item.id))
+          .filter(item => activeCategory === 'all' || item.category === activeCategory)
+          .filter(item => {
+            if (activeQuickFilter === 'pinned') return pinSet.has(item.id);
+            if (activeQuickFilter === 'profile') return !!item.profileRelevant;
+            if (activeQuickFilter === '24h') return getRecencyInfo(item).tier === '24h';
+            if (activeQuickFilter === 'week') {
+              const t = getRecencyInfo(item).tier;
+              return t === '24h' || t === 'week';
+            }
+            if (activeQuickFilter === 'argentina') return !!item.argentinaNote;
+            return true;
+          })
+          .filter(item => {
+            if (!searchQuery.trim()) return true;
+            const q = searchQuery.toLowerCase();
+            return [
+              item.title,
+              item.summary,
+              item.category,
+              item.profileReason,
+              item.argentinaNote,
+              ...(item.tags || [])
+            ].join(' ').toLowerCase().includes(q);
+          })
+          .sort((a, b) => {
+            const ap = pinSet.has(a.id) ? 1 : 0;
+            const bp = pinSet.has(b.id) ? 1 : 0;
+            if (ap !== bp) return bp - ap;
+            return new Date(b.publishedAt || b.date) - new Date(a.publishedAt || a.date);
+          });
+      }
+
+      function renderHeader() {
+        document.getElementById('meta-date').textContent = `Actualizado: ${formatShortDate(data.generatedAt)}`;
+        document.getElementById('meta-subtitle').textContent = data.subtitle || 'Selección curada, sin info obsoleta, optimizada para tu stack y contexto Argentina.';
+
+        const profEl = document.getElementById('profile-summary');
+        const tags = (data.profileTags || []).map(t =>
+          `<span class="px-2 py-0.5 rounded-md bg-[var(--background)] border border-[var(--border)]">${escapeHtml(t)}</span>`
+        ).join('');
+        profEl.innerHTML = `<span class="font-semibold text-[var(--foreground)]">Perfil:</span> ${tags}`;
+
+        const dismissedSet = new Set(state.dismissed);
+        const activeItems = (data.items || []).filter(i => !i.obsolete && !dismissedSet.has(i.id));
+        const count24 = activeItems.filter(i => getRecencyInfo(i).tier === '24h').length;
+        const countWeek = activeItems.filter(i => ['24h', 'week'].includes(getRecencyInfo(i).tier)).length;
+        const countPins = activeItems.filter(i => state.pins.includes(i.id)).length;
+
+        document.getElementById('stats-bar').innerHTML = `
+          <span>${activeItems.length} activas</span>
+          <span>·</span>
+          <span class="text-rose-500 dark:text-rose-300">${count24} &lt;24h</span>
+          <span>·</span>
+          <span class="text-emerald-600 dark:text-emerald-300">${countWeek} semana</span>
+          <span>·</span>
+          <span>📌 ${countPins}</span>
+        `;
+
+        const discEl = document.getElementById('discarded-counter');
+        const restoreBtn = document.getElementById('btn-restore-all');
+        if (state.dismissed.length > 0) {
+          discEl.textContent = `${state.dismissed.length} descartada(s)`;
+          restoreBtn.classList.remove('hidden');
+        } else {
+          discEl.textContent = '';
+          restoreBtn.classList.add('hidden');
+        }
+      }
+
+      function renderTabsAndFilters() {
+        const dismissedSet = new Set(state.dismissed);
+        const activeItems = (data.items || []).filter(i => !i.obsolete && !dismissedSet.has(i.id));
+
+        const tabsEl = document.getElementById('category-tabs');
+        tabsEl.innerHTML = CATEGORIES.map(cat => {
+          const count = cat.id === 'all' ? activeItems.length : activeItems.filter(i => i.category === cat.id).length;
+          const active = activeCategory === cat.id;
+          return `
+            <button data-cat="${escapeHtml(cat.id)}" type="button"
+              class="px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap border transition ${
+                active
+                  ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]'
+                  : 'bg-[var(--card)] text-[var(--foreground)] border-[var(--border)] hover:border-[var(--primary)]'
+              }">
+              ${escapeHtml(cat.label)} <span class="opacity-75 font-mono">(${count})</span>
+            </button>
+          `;
+        }).join('');
+
+        tabsEl.querySelectorAll('button[data-cat]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            activeCategory = btn.getAttribute('data-cat');
+            renderAll();
+          });
+        });
+
+        const pinCount = activeItems.filter(i => state.pins.includes(i.id)).length;
+        const filters = [
+          { id: 'all', label: 'Todas' },
+          { id: 'pinned', label: `📌 Mis Pines (${pinCount})` },
+          { id: 'profile', label: '★ Para tu perfil' },
+          { id: '24h', label: '🔥 < 24h' },
+          { id: 'week', label: '⚡ Última semana' },
+          { id: 'argentina', label: '🇦🇷 Con nota Argentina' }
+        ];
+
+        const qfEl = document.getElementById('quick-filters');
+        qfEl.innerHTML = filters.map(f => {
+          const active = activeQuickFilter === f.id;
+          return `
+            <button data-qf="${f.id}" type="button"
+              class="px-2.5 py-1 rounded-full text-xs border transition ${
+                active
+                  ? 'bg-[var(--foreground)] text-[var(--background)] border-[var(--foreground)] font-semibold'
+                  : 'bg-[var(--card)] text-[var(--muted-foreground)] border-[var(--border)] hover:text-[var(--foreground)]'
+              }">
+              ${f.label}
+            </button>
+          `;
+        }).join('');
+
+        qfEl.querySelectorAll('button[data-qf]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            activeQuickFilter = btn.getAttribute('data-qf');
+            renderAll();
+          });
+        });
+      }
+
+      function renderFeed() {
+        const feed = document.getElementById('news-feed');
+        const items = getVisibleItems();
+        const pinSet = new Set(state.pins);
+
+        if (items.length === 0) {
+          feed.innerHTML = `
+            <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-8 text-center space-y-2">
+              <div class="text-sm font-semibold">No hay novedades para este filtro</div>
+              <p class="text-xs text-[var(--muted-foreground)]">Probá cambiar de categoría, limpiar el buscador o restaurar las tarjetas descartadas.</p>
+            </div>
+          `;
+          return;
+        }
+
+        feed.innerHTML = items.map(item => {
+          const recency = getRecencyInfo(item);
+          const isPinned = pinSet.has(item.id);
+          const isExpanded = expandedIds.has(item.id);
+
+          let dateBadge = `<span class="px-2 py-0.5 rounded-full text-xs font-mono border border-[var(--border)] text-[var(--muted-foreground)]">${escapeHtml(formatShortDate(item.date))}</span>`;
+          if (recency.tier === '24h') {
+            dateBadge = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold border badge-24h"><span class="w-1.5 h-1.5 rounded-full bg-current animate-pulse"></span>${escapeHtml(formatShortDate(item.date))} · &lt;24h</span>`;
+          } else if (recency.tier === 'week') {
+            dateBadge = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold border badge-week">⚡ ${escapeHtml(formatShortDate(item.date))} · Última sem.</span>`;
+          }
+
+          const profileBadge = item.profileRelevant
+            ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/35">★ Relevante${item.profileReason ? ': ' + escapeHtml(item.profileReason) : ''}</span>`
+            : '';
+
+          const arBlock = item.argentinaNote
+            ? `<div class="rounded-lg border px-3 py-2 text-xs ar-cyan-box">
+                 <span class="font-semibold ar-cyan">🇦🇷 Argentina:</span>
+                 <span class="ar-cyan">${escapeHtml(item.argentinaNote)}</span>
+               </div>`
+            : '';
+
+          const linksHtml = (item.links || []).map(l => `
+            <a href="${escapeHtml(l.url)}" target="_blank" rel="noopener noreferrer"
+               class="inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs border border-[var(--border)] bg-[var(--background)] text-[var(--link)] hover:border-[var(--link)] transition">
+              <span>↗ ${escapeHtml(l.label)}</span>
+              ${l.lang ? `<span class="text-xs font-mono opacity-75">[${escapeHtml(l.lang)}]</span>` : ''}
+            </a>
+          `).join('');
+
+          const downloadsHtml = (item.downloads || []).map(d => `
+            <a href="${escapeHtml(d.url)}" target="_blank" rel="noopener noreferrer"
+               class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium bg-[var(--primary)]/15 text-[var(--primary)] border border-[var(--primary)]/35 hover:bg-[var(--primary)]/25 transition">
+              <span>⬇ ${escapeHtml(d.label)}</span>
+            </a>
+          `).join('');
+
+          const expandedHtml = isExpanded && item.details ? `
+            <div class="pt-3 mt-1 border-t border-[var(--card-border)] space-y-2 text-xs text-[var(--foreground)]">
+              ${item.details.whatChanged ? `<div><span class="font-semibold text-[var(--muted-foreground)]">Qué cambió:</span> ${escapeHtml(item.details.whatChanged)}</div>` : ''}
+              ${item.details.whyItMatters ? `<div><span class="font-semibold text-[var(--muted-foreground)]">Impacto para tu perfil:</span> ${escapeHtml(item.details.whyItMatters)}</div>` : ''}
+              ${item.details.availability ? `<div><span class="font-semibold text-[var(--muted-foreground)]">Disponibilidad / Planes:</span> ${escapeHtml(item.details.availability)}</div>` : ''}
+            </div>
+          ` : '';
+
+          return `
+            <article data-id="${escapeHtml(item.id)}"
+              class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2.5 transition ${item.profileRelevant ? 'profile-highlight' : ''} ${recency.tier === '24h' ? 'ring-1 ring-rose-500/35' : ''}">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="px-2 py-0.5 rounded-md text-xs font-semibold bg-[var(--background)] border border-[var(--border)]">${escapeHtml(item.category)}</span>
+                  ${dateBadge}
+                  ${profileBadge}
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <button data-action="pin" data-id="${escapeHtml(item.id)}" type="button"
+                    class="px-2 py-1 rounded-lg text-xs border transition ${isPinned ? 'bg-[var(--primary)]/20 border-[var(--primary)] text-[var(--primary)] font-semibold' : 'border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]'}"
+                    title="${isPinned ? 'Quitar pin' : 'Fijar selección personal'}">
+                    ${isPinned ? '📌 Fijada' : '📌 Pin'}
+                  </button>
+                  <button data-action="dismiss" data-id="${escapeHtml(item.id)}" type="button"
+                    class="px-2 py-1 rounded-lg text-xs border border-[var(--border)] text-[var(--muted-foreground)] hover:text-rose-500 hover:border-rose-500/40 transition"
+                    title="Borrar / descartar por no ser relevante">
+                    🗑️
+                  </button>
+                </div>
+              </div>
+
+              <h2 class="text-sm sm:text-base font-bold leading-snug">${escapeHtml(item.title)}</h2>
+              <p class="text-xs sm:text-sm text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(item.summary)}</p>
+
+              ${arBlock}
+
+              <div class="flex flex-wrap items-center gap-1.5 pt-0.5">
+                ${downloadsHtml}
+                ${linksHtml}
+              </div>
+
+              ${expandedHtml}
+
+              <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[var(--card-border)]">
+                <button data-action="toggle" data-id="${escapeHtml(item.id)}" type="button"
+                  class="text-xs font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)]">
+                  ${isExpanded ? '▴ Ocultar detalle' : '▾ Ampliar detalle'}
+                </button>
+                <button data-action="ai" data-id="${escapeHtml(item.id)}" type="button"
+                  class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition">
+                  <span>✨ Ampliar con IA</span>
+                </button>
+              </div>
+            </article>
+          `;
+        }).join('');
+
+        feed.querySelectorAll('button[data-action]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const action = btn.getAttribute('data-action');
+            const id = btn.getAttribute('data-id');
+            if (action === 'pin') togglePin(id);
+            if (action === 'dismiss') dismissItem(id);
+            if (action === 'toggle') toggleExpand(id);
+            if (action === 'ai') openAiModal(id);
+          });
+        });
+      }
+
+      function togglePin(id) {
+        const idx = state.pins.indexOf(id);
+        if (idx >= 0) {
+          state.pins.splice(idx, 1);
+          showToast('Pin quitado');
+        } else {
+          state.pins.push(id);
+          showToast('Fijada en Mis Pines 📌');
+        }
+        saveState();
+        renderAll();
+      }
+
+      function dismissItem(id) {
+        if (!state.dismissed.includes(id)) {
+          state.dismissed.push(id);
+          state.pins = state.pins.filter(p => p !== id);
+          saveState();
+          showToast('Novedad descartada');
+          renderAll();
+        }
+      }
+
+      function toggleExpand(id) {
+        if (expandedIds.has(id)) expandedIds.delete(id);
+        else expandedIds.add(id);
+        renderFeed();
+      }
+
+      function openAiModal(id) {
+        const item = (data.items || []).find(i => i.id === id);
+        if (!item) return;
+        currentModalItem = item;
+        document.getElementById('ai-modal-cat').textContent = `${item.category} · ${formatShortDate(item.date)}`;
+        document.getElementById('ai-modal-title').textContent = item.title;
+
+        const preEl = document.getElementById('ai-modal-precomputed');
+        const deep = item.aiDeepDive || {};
+        preEl.innerHTML = `
+          ${deep.analysis ? `<div class="p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] space-y-1.5">
+            <div class="text-xs font-semibold text-[var(--primary)]">Análisis técnico y práctico</div>
+            <p class="text-xs leading-relaxed">${escapeHtml(deep.analysis)}</p>
+          </div>` : ''}
+          ${deep.actionableTip ? `<div class="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 space-y-1">
+            <div class="text-xs font-semibold text-amber-700 dark:text-amber-300">Aplicación directa sugerida</div>
+            <p class="text-xs leading-relaxed">${escapeHtml(deep.actionableTip)}</p>
+          </div>` : ''}
+          ${item.argentinaNote ? `<div class="p-3 rounded-xl border ar-cyan-box text-xs">
+            <span class="font-semibold ar-cyan">🇦🇷 Nota Argentina: </span>
+            <span class="ar-cyan">${escapeHtml(item.argentinaNote)}</span>
+          </div>` : ''}
+        `;
+
+        const prompts = deep.suggestedPrompts || [
+          '¿Cómo integro esto en un proyecto web/audio mío paso a paso?',
+          '¿Qué ventajas o riesgos tiene frente a la versión anterior?',
+          'Dame un prompt listo para probarlo hoy en Antigravity / AI Studio'
+        ];
+        const chipsEl = document.getElementById('ai-prompt-chips');
+        chipsEl.innerHTML = prompts.map(p => `
+          <button type="button" class="px-2.5 py-1 rounded-full text-xs border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] text-left transition">
+            ${escapeHtml(p)}
+          </button>
+        `).join('');
+
+        chipsEl.querySelectorAll('button').forEach(b => {
+          b.addEventListener('click', () => {
+            document.getElementById('ai-custom-question').value = b.textContent.trim();
+            runAiExpand();
+          });
+        });
+
+        document.getElementById('ai-custom-question').value = '';
+        const out = document.getElementById('ai-live-output');
+        out.classList.add('hidden');
+        out.textContent = '';
+
+        const modal = document.getElementById('ai-modal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      async function runAiExpand() {
+        if (!currentModalItem) return;
+        const question = document.getElementById('ai-custom-question').value.trim() || 'Amplía esta novedad con ejemplos prácticos de implementación y recomendaciones para Argentina.';
+        const outEl = document.getElementById('ai-live-output');
+        const apiKey = localStorage.getItem(API_KEY_STORAGE) || '';
+
+        const fullPrompt = `Contexto de novedad (${currentModalItem.category} - ${currentModalItem.date}):\nTítulo: ${currentModalItem.title}\nResumen: ${currentModalItem.summary}\n${currentModalItem.argentinaNote ? 'Argentina: ' + currentModalItem.argentinaNote + '\n' : ''}\nPregunta del usuario: ${question}\n\nResponde en español, conciso, práctico y técnico.`;
+
+        if (!apiKey) {
+          outEl.classList.remove('hidden');
+          outEl.innerHTML = `
+            <div class="font-semibold text-[var(--primary)]">Modo sin API Key (Prompt listo para copiar)</div>
+            <div class="text-[var(--muted-foreground)]">No hay API Key configurada. Podés copiar este prompt y pegarlo en Gemini o Antigravity, o agregar tu clave gratuita de AI Studio en <strong>🔑 API IA</strong>.</div>
+            <pre class="p-2 rounded bg-[var(--card)] border border-[var(--border)] overflow-x-auto text-xs whitespace-pre-wrap">${escapeHtml(fullPrompt)}</pre>
+            <button id="btn-copy-ai-prompt" type="button" class="px-2.5 py-1 rounded bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold">Copiar prompt</button>
+          `;
+          document.getElementById('btn-copy-ai-prompt').addEventListener('click', () => {
+            navigator.clipboard.writeText(fullPrompt);
+            showToast('Prompt copiado al portapapeles');
+          });
+          return;
+        }
+
+        outEl.classList.remove('hidden');
+        outEl.textContent = 'Consultando Gemini 4 Hydrogen vía AI Studio...';
+        try {
+          const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-4-hydrogen:generateContent?key=${encodeURIComponent(apiKey)}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: fullPrompt }] }]
+            })
+          });
+          const json = await resp.json();
+          if (!resp.ok) throw new Error(json.error?.message || `HTTP ${resp.status}`);
+          const text = json.candidates?.[0]?.content?.parts?.map(p => p.text).join('\n') || 'Sin respuesta.';
+          outEl.textContent = text;
+        } catch (err) {
+          outEl.textContent = `Error al consultar Gemini API: ${err.message}. Verificá tu API Key en 🔑 API IA.`;
+        }
+      }
+
+      function exportPins() {
+        const pinSet = new Set(state.pins);
+        const pinnedItems = (data.items || []).filter(i => pinSet.has(i.id));
+        if (pinnedItems.length === 0) {
+          showToast('No tenés novedades fijadas con pin todavía');
+          return;
+        }
+        const md = [
+          `# Mis Pines — Radar Google IA (${formatShortDate(data.generatedAt)})`,
+          '',
+          ...pinnedItems.map(i => [
+            `## [${i.category}] ${i.title} (${i.date})`,
+            i.summary,
+            i.argentinaNote ? `- **Argentina:** ${i.argentinaNote}` : '',
+            ...(i.links || []).map(l => `- ${l.label} [${l.lang || ''}]: ${l.url}`),
+            ...(i.downloads || []).map(d => `- Descarga ${d.label}: ${d.url}`),
+            ''
+          ].filter(Boolean).join('\n'))
+        ].join('\n');
+
+        navigator.clipboard?.writeText(md).then(
+          () => showToast(`Copiados ${pinnedItems.length} pines en Markdown`),
+          () => downloadText('mis-pines-google-ia.md', md)
+        );
+      }
+
+      function downloadText(filename, content) {
+        const blob = new Blob([content], { type: 'text/markdown;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        a.click();
+        URL.revokeObjectURL(url);
+      }
+
+      function loadJsonObject(newJson, silent = false) {
+        if (!newJson || !Array.isArray(newJson.items)) {
+          showToast('JSON inválido: falta el arreglo items');
+          return;
+        }
+        data = newJson;
+        expandedIds.clear();
+        renderAll();
+        if (!silent) {
+          showToast(`Cargadas ${newJson.items.length} novedades`);
+        }
+      }
+
+      function renderAll() {
+        if (!data) return;
+        renderHeader();
+        renderTabsAndFilters();
+        renderFeed();
+      }
+
+      function init() {
+        try {
+          const raw = document.getElementById('radar-data').textContent.trim();
+          if (raw && !raw.startsWith('/*__')) {
+            data = JSON.parse(raw);
+          }
+        } catch (e) {
+          console.error('Error parsing embedded data:', e);
+        }
+
+        if (!data) {
+          fetch('./news-data.json', { cache: 'no-store' })
+            .then(r => {
+              if (!r.ok) throw new Error('HTTP ' + r.status);
+              return r.json();
+            })
+            .then(json => loadJsonObject(json, true))
+            .catch(() => {
+              document.getElementById('news-feed').innerHTML =
+                '<div class="p-6 text-center text-xs border border-[var(--border)] rounded-xl">Cargá un archivo <code>news-data.json</code> con el botón 📂 Cargar JSON.</div>';
+            });
+        } else {
+          renderAll();
+        }
+
+        document.getElementById('search-input').addEventListener('input', (e) => {
+          searchQuery = e.target.value;
+          renderFeed();
+        });
+
+        document.getElementById('btn-restore-all').addEventListener('click', () => {
+          state.dismissed = [];
+          saveState();
+          showToast('Novedades restauradas');
+          renderAll();
+        });
+
+        document.getElementById('btn-export-pins').addEventListener('click', exportPins);
+
+        document.getElementById('json-file-input').addEventListener('change', (e) => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            try {
+              loadJsonObject(JSON.parse(reader.result));
+            } catch (_) {
+              showToast('No se pudo leer el archivo JSON');
+            }
+          };
+          reader.readAsText(file);
+        });
+
+        document.getElementById('ai-modal-close').addEventListener('click', () => {
+          document.getElementById('ai-modal').classList.add('hidden');
+          document.getElementById('ai-modal').classList.remove('flex');
+        });
+        document.getElementById('ai-modal').addEventListener('click', (e) => {
+          if (e.target.id === 'ai-modal') {
+            e.target.classList.add('hidden');
+            e.target.classList.remove('flex');
+          }
+        });
+        document.getElementById('btn-ask-ai').addEventListener('click', runAiExpand);
+        document.getElementById('ai-custom-question').addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') runAiExpand();
+        });
+
+        const settingsModal = document.getElementById('settings-modal');
+        document.getElementById('btn-ai-settings').addEventListener('click', () => {
+          document.getElementById('api-key-input').value = localStorage.getItem(API_KEY_STORAGE) || '';
+          settingsModal.classList.remove('hidden');
+          settingsModal.classList.add('flex');
+        });
+        document.getElementById('settings-close').addEventListener('click', () => {
+          settingsModal.classList.add('hidden');
+          settingsModal.classList.remove('flex');
+        });
+        document.getElementById('btn-save-key').addEventListener('click', () => {
+          const val = document.getElementById('api-key-input').value.trim();
+          if (val) localStorage.setItem(API_KEY_STORAGE, val);
+          else localStorage.removeItem(API_KEY_STORAGE);
+          settingsModal.classList.add('hidden');
+          settingsModal.classList.remove('flex');
+          showToast('Configuración guardada');
+        });
+        document.getElementById('btn-clear-key').addEventListener('click', () => {
+          localStorage.removeItem(API_KEY_STORAGE);
+          document.getElementById('api-key-input').value = '';
+          showToast('API Key eliminada');
+        });
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
