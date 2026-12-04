@@ -5,6 +5,22 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Radar Ecosistema Google IA — Informe Ampliable</title>
   <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <script>
+    tailwind.config = { darkMode: 'class' };
+    (function () {
+      try {
+        var savedTheme = localStorage.getItem('radar_google_ia_theme');
+        var isLight = savedTheme ? savedTheme === 'light' : window.matchMedia('(prefers-color-scheme: light)').matches;
+        document.documentElement.classList.add(isLight ? 'light' : 'dark');
+        var savedSize = parseInt(localStorage.getItem('radar_google_ia_fontsize'), 10);
+        if (savedSize >= 12 && savedSize <= 22) {
+          document.documentElement.style.fontSize = savedSize + 'px';
+        }
+      } catch (_) {
+        document.documentElement.classList.add('dark');
+      }
+    })();
+  </script>
   <style>
     :root {
       --background: #0b0f17;
@@ -102,7 +118,16 @@
         <span id="meta-date" class="text-[11px] text-[var(--muted-foreground)] font-mono shrink-0"></span>
       </div>
 
-      <div class="flex items-center gap-1.5 shrink-0">
+      <div class="flex items-center gap-1 shrink-0">
+        <button id="btn-font-dec" type="button" class="inline-flex items-center justify-center w-8 h-8 rounded-lg text-[11px] font-bold border border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)] transition" title="Reducir letra" aria-label="Reducir tamaño de letra">
+          A-
+        </button>
+        <button id="btn-font-inc" type="button" class="inline-flex items-center justify-center w-8 h-8 rounded-lg text-[11px] font-bold border border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)] transition" title="Aumentar letra" aria-label="Aumentar tamaño de letra">
+          A+
+        </button>
+        <button id="btn-theme-toggle" type="button" class="inline-flex items-center justify-center w-8 h-8 rounded-lg text-xs border border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)] transition" title="Cambiar modo claro/oscuro" aria-label="Cambiar modo claro u oscuro">
+          <span id="theme-icon">☀️</span>
+        </button>
         <label class="cursor-pointer inline-flex items-center justify-center w-8 h-8 rounded-lg text-xs border border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)] transition" title="Cargar news-data.json" aria-label="Cargar JSON">
           <span>📂</span>
           <input id="json-file-input" type="file" accept=".json,application/json" class="hidden" />
@@ -811,6 +836,35 @@
           document.getElementById('api-key-input').value = '';
           showToast('API Key eliminada');
         });
+
+        const THEME_KEY = 'radar_google_ia_theme';
+        const FONT_KEY = 'radar_google_ia_fontsize';
+        const themeIcon = document.getElementById('theme-icon');
+
+        function syncThemeIcon() {
+          const isLight = document.documentElement.classList.contains('light');
+          themeIcon.textContent = isLight ? '🌙' : '☀️';
+        }
+        syncThemeIcon();
+
+        document.getElementById('btn-theme-toggle').addEventListener('click', () => {
+          const isLight = document.documentElement.classList.contains('light');
+          document.documentElement.classList.remove(isLight ? 'light' : 'dark');
+          document.documentElement.classList.add(isLight ? 'dark' : 'light');
+          localStorage.setItem(THEME_KEY, isLight ? 'dark' : 'light');
+          syncThemeIcon();
+        });
+
+        function adjustFontSize(delta) {
+          const current = parseInt(getComputedStyle(document.documentElement).fontSize, 10) || 16;
+          const next = Math.min(22, Math.max(12, current + delta));
+          document.documentElement.style.fontSize = next + 'px';
+          localStorage.setItem(FONT_KEY, String(next));
+          showToast(`Letra: ${next}px`);
+        }
+
+        document.getElementById('btn-font-dec').addEventListener('click', () => adjustFontSize(-2));
+        document.getElementById('btn-font-inc').addEventListener('click', () => adjustFontSize(2));
       }
 
       init();
